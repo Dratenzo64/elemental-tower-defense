@@ -683,6 +683,109 @@
     55%  { opacity: 0; }
     100% { left: 108%; opacity: 0; }
   }
+  /* ===== themed title badges: one look per game ===== */
+  .icon-pxw, .icon-cha, .icon-scv, .icon-evo, .icon-glc, .icon-hsh, .icon-sky, .icon-drb, .icon-twr, .icon-arc, .icon-rft { position: relative; overflow: hidden; align-items: center; }
+  .icon-pxw span, .icon-cha span, .icon-scv span, .icon-evo span, .icon-glc span, .icon-hsh span, .icon-sky span, .icon-drb span, .icon-twr span, .icon-arc span, .icon-rft span { display: inline-block; position: relative; z-index: 1; }
+
+  /* PIXEL WARS — chunky pixel army */
+  .icon-pxw { letter-spacing: 4px; padding: 18px 4px; border-color: rgba(106,176,255,.45); font-family: 'Press Start 2P', 'Orbitron', monospace !important; background: linear-gradient(180deg, rgba(106,176,255,.18) 0%, rgba(58,138,58,.22) 100%); }
+  .icon-pxw span { font-family: 'Press Start 2P', 'Orbitron', monospace !important; font-size: 24px; image-rendering: pixelated; animation: pxw-march .8s infinite steps(2); }
+  .icon-pxw .a1 { color: #5a9cff; text-shadow: 3px 3px 0 #14284a; }
+  .icon-pxw .a2 { color: #ff5a5a; text-shadow: 3px 3px 0 #4a1414; animation-delay: .15s; }
+  .icon-pxw .a3 { color: #ffd24a; text-shadow: 3px 3px 0 #4a3a0a; animation-delay: .3s; }
+  .icon-pxw::before { content: ""; position: absolute; bottom: 6px; left: -14px; width: 4px; height: 4px; background: #4a7ae0; box-shadow: 4px 0 0 #f0c8a0, 0 4px 0 #4a7ae0, 4px 4px 0 #4a7ae0, 8px 4px 0 #d6deee, 0 8px 0 #333, 4px 8px 0 #333; animation: pxw-walk 5s linear infinite; }
+  @keyframes pxw-march { 0% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes pxw-walk { from { left: -14px; } to { left: 108%; } }
+
+  /* CREATURE CHAMPS — bouncy battle-ball */
+  .icon-cha { border-color: rgba(255,140,60,.5); background: radial-gradient(circle at 50% 120%, rgba(255,120,40,.3), rgba(40,10,60,.35)); }
+  .icon-cha span { font-size: 34px; background: linear-gradient(180deg,#fff2a8 0%,#ff9a3d 55%,#e0402a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #4a1408); animation: cha-bounce 1.2s infinite; }
+  .icon-cha .a2 { animation-delay: .15s; } .icon-cha .a3 { animation-delay: .3s; }
+  .icon-cha::before { content: ""; position: absolute; right: 10px; top: 8px; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(180deg,#ff4a4a 0 46%,#222 46% 54%,#fff 54%); border: 2px solid #222; animation: cha-spin 3s linear infinite; z-index: 0; }
+  @keyframes cha-bounce { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-9px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
+  @keyframes cha-spin { to { transform: rotate(360deg); } }
+
+  /* SCAVENGER — flickering flashlight in the dark */
+  .icon-scv { border-color: rgba(160,170,90,.4); background: linear-gradient(180deg,#0c0f08,#1c2410); letter-spacing: 8px; }
+  .icon-scv span { font-size: 34px; color: #c8d27a; text-shadow: 0 0 6px rgba(200,210,122,.7), 2px 2px 0 #1a1f08; animation: scv-flicker 3.2s infinite; }
+  .icon-scv .a2 { animation-delay: .4s; } .icon-scv .a3 { animation-delay: 1.1s; }
+  .icon-scv::after { content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 100%; background: linear-gradient(90deg,transparent,rgba(255,250,180,.25),transparent); transform: skewX(-18deg); animation: scv-beam 3.6s ease-in-out infinite; }
+  @keyframes scv-flicker { 0%,100% { opacity: 1; } 6% { opacity: .35; } 9% { opacity: 1; } 52% { opacity: .85; } 55% { opacity: .3; } 58% { opacity: 1; } }
+  @keyframes scv-beam { 0% { left: -40%; } 60%,100% { left: 120%; } }
+
+  /* EVOLUTION — letters grow up the chain */
+  .icon-evo { border-color: rgba(80,230,160,.45); background: linear-gradient(180deg, rgba(20,60,50,.5), rgba(10,20,40,.4)); align-items: flex-end; padding-bottom: 14px; }
+  .icon-evo span { background: linear-gradient(180deg,#9affd0,#2ad0a0 60%,#1a8ac0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 6px rgba(60,230,170,.6)); animation: evo-pulse 2.4s infinite ease-in-out; }
+  .icon-evo .a1 { font-size: 20px; } .icon-evo .a2 { font-size: 30px; animation-delay: .3s; } .icon-evo .a3 { font-size: 42px; animation-delay: .6s; }
+  .icon-evo::after { content: ""; position: absolute; left: 10px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #9affd0; box-shadow: 14px 10px 0 -1px #2ad0a0, 28px 2px 0 -2px #7ae8ff; animation: evo-dna 3s ease-in-out infinite; }
+  @keyframes evo-pulse { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(60,230,170,.5)); } 50% { transform: scale(1.12); filter: drop-shadow(0 0 12px rgba(60,230,170,.95)); } }
+  @keyframes evo-dna { 0%,100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(6px); opacity: .4; } }
+
+  /* GLACIER CRATES — frosted ice with a shimmer */
+  .icon-glc { border-color: rgba(160,225,255,.55); background: linear-gradient(180deg, rgba(180,235,255,.22), rgba(40,90,150,.3)); }
+  .icon-glc span { font-size: 36px; background: linear-gradient(180deg,#ffffff 0%,#b8ecff 45%,#5ab0e8 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #1a4a7a); }
+  .icon-glc::after { content: ""; position: absolute; top: -20%; left: -30%; width: 22%; height: 140%; background: rgba(255,255,255,.55); transform: rotate(20deg); filter: blur(3px); animation: glc-shine 3.4s ease-in-out infinite; }
+  .icon-glc::before { content: "❄"; position: absolute; top: 4px; right: 10px; font-size: 14px; color: #dff6ff; opacity: .8; animation: glc-snow 4s linear infinite; z-index: 0; }
+  @keyframes glc-shine { 0% { left: -30%; } 55%,100% { left: 130%; } }
+  @keyframes glc-snow { 0% { transform: translateY(-6px) rotate(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(70px) rotate(240deg); opacity: 0; } }
+
+  /* HUSH — a whisper in the dark */
+  .icon-hsh { border-color: rgba(170,140,255,.3); background: radial-gradient(circle at 50% 50%, rgba(80,50,150,.35), rgba(8,6,20,.7)); letter-spacing: 10px; }
+  .icon-hsh span { font-size: 34px; color: #d8ccff; text-shadow: 0 0 14px rgba(170,140,255,.8); animation: hsh-fade 3.6s infinite ease-in-out; }
+  .icon-hsh .a2 { animation-delay: 1.2s; } .icon-hsh .a3 { animation-delay: 2.4s; }
+  .icon-hsh::before { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 1.5px solid rgba(170,140,255,.6); animation: hsh-ring 3.6s ease-out infinite; z-index: 0; }
+  @keyframes hsh-fade { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes hsh-ring { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(6); opacity: 0; } }
+
+  /* SKYSMASH — wind streaks and a falling smash */
+  .icon-sky { border-color: rgba(150,220,255,.55); background: linear-gradient(180deg, rgba(120,200,255,.35), rgba(255,255,255,.08)); }
+  .icon-sky span { font-size: 34px; color: #fff; text-shadow: 0 3px 0 #2a7ac0, 0 0 12px rgba(160,225,255,.9); font-style: italic; animation: sky-float 2.2s infinite ease-in-out; }
+  .icon-sky .a2 { animation-delay: .25s; } .icon-sky .a3 { animation-delay: .5s; }
+  .icon-sky::before { content: ""; position: absolute; left: -40%; top: 22%; width: 60%; height: 2px; background: linear-gradient(90deg,transparent,#fff); box-shadow: 0 14px 0 rgba(255,255,255,.7), 0 28px 0 rgba(255,255,255,.5), 20px 40px 0 rgba(255,255,255,.4); animation: sky-wind 1.8s linear infinite; z-index: 0; }
+  @keyframes sky-float { 0%,100% { transform: translateY(2px); } 50% { transform: translateY(-7px); } }
+  @keyframes sky-wind { from { left: -60%; } to { left: 120%; } }
+
+  /* DRAGONBOND — embers and dragonfire */
+  .icon-drb { border-color: rgba(255,120,50,.5); background: linear-gradient(180deg, rgba(90,20,8,.55), rgba(255,100,30,.2)); }
+  .icon-drb span { font-size: 34px; background: linear-gradient(180deg,#fff0a0 0%,#ff9a2a 45%,#e0301a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 8px rgba(255,110,30,.8)); animation: drb-flame 1.3s infinite ease-in-out; }
+  .icon-drb .a2 { animation-delay: .2s; } .icon-drb .a3 { animation-delay: .4s; }
+  .icon-drb::after { content: ""; position: absolute; bottom: 0; left: 18%; width: 4px; height: 4px; border-radius: 50%; background: #ffb040; box-shadow: 24px -6px 0 #ff7a2a, 50px 2px 0 #ffd070, 74px -4px 0 #ff5a1a; animation: drb-ember 2.2s linear infinite; }
+  @keyframes drb-flame { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.1) translateY(-2px); } }
+  @keyframes drb-ember { 0% { transform: translateY(8px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-62px); opacity: 0; } }
+
+  /* TOWER CLASH — stone battlement blocks */
+  .icon-twr { gap: 4px; border-color: rgba(190,200,220,.45); background: linear-gradient(180deg, rgba(100,120,160,.25), rgba(30,40,70,.4)); }
+  .icon-twr span { font-size: 24px; width: 40px; height: 44px; line-height: 44px; text-align: center; color: #1a2036; background: linear-gradient(180deg,#d0d8ea,#8a96b4); border: 2px solid #3a4468; border-top: 6px dashed #d0d8ea; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), 0 4px 8px rgba(0,0,0,.4); animation: twr-rumble 2.6s infinite; }
+  .icon-twr .a2 { height: 54px; line-height: 54px; animation-delay: .3s; } .icon-twr .a3 { animation-delay: .6s; }
+  .icon-twr::before { content: ""; position: absolute; left: -20px; top: 40%; width: 14px; height: 3px; background: #ffd35a; box-shadow: 0 0 8px #ffd35a; animation: twr-shot 2.6s linear infinite; z-index: 2; }
+  @keyframes twr-rumble { 0%,88%,100% { transform: translate(0,0); } 90% { transform: translate(-2px,1px); } 94% { transform: translate(2px,-1px); } }
+  @keyframes twr-shot { 0% { left: -20px; opacity: 0; } 10% { opacity: 1; } 55% { left: 108%; opacity: 1; } 56%,100% { opacity: 0; left: 108%; } }
+
+  /* ARCANE RUSH — spinning rune circle */
+  .icon-arc { border-color: rgba(190,140,255,.5); background: radial-gradient(circle at 50% 50%, rgba(120,60,220,.4), rgba(14,6,36,.7)); }
+  .icon-arc span { font-size: 34px; color: #f0e0ff; text-shadow: 0 0 6px #c08aff, 0 0 18px #8a3aff; animation: arc-glow 2s infinite ease-in-out; }
+  .icon-arc .a2 { animation-delay: .35s; } .icon-arc .a3 { animation-delay: .7s; }
+  .icon-arc::before { content: ""; position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 2px dashed rgba(200,150,255,.55); animation: arc-spin 9s linear infinite; z-index: 0; }
+  .icon-arc::after { content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 1.5px solid rgba(255,220,255,.35); animation: arc-spin 6s linear infinite reverse; }
+  @keyframes arc-spin { to { transform: rotate(360deg); } }
+  @keyframes arc-glow { 0%,100% { text-shadow: 0 0 4px #c08aff, 0 0 10px #8a3aff; } 50% { text-shadow: 0 0 10px #e0b0ff, 0 0 28px #b060ff; } }
+
+  /* RIFTBLADE — neon glitch with a slash */
+  .icon-rft { border-color: rgba(255,74,138,.55); background: linear-gradient(135deg, rgba(40,6,40,.8), rgba(6,20,50,.8)); }
+  .icon-rft span { font-size: 34px; color: #fff; text-shadow: -2px 0 #ff2a7a, 2px 0 #2ae8ff, 0 0 14px rgba(255,74,138,.7); animation: rft-glitch 3s infinite; }
+  .icon-rft .a2 { animation-delay: .15s; } .icon-rft .a3 { animation-delay: .3s; }
+  .icon-rft::after { content: ""; position: absolute; top: -10%; left: -30%; width: 14%; height: 140%; background: linear-gradient(180deg,transparent,#fff,transparent); box-shadow: 0 0 14px #7ae8ff; transform: rotate(28deg); opacity: 0; animation: rft-slash 3s ease-in infinite; z-index: 2; }
+  @keyframes rft-glitch { 0%,90%,100% { transform: translate(0); } 92% { transform: translate(-3px,1px) skewX(8deg); } 94% { transform: translate(3px,-1px) skewX(-8deg); } 96% { transform: translate(0); } }
+  @keyframes rft-slash { 0%,60% { left: -30%; opacity: 0; } 62% { opacity: 1; } 78% { left: 120%; opacity: 1; } 80%,100% { left: 120%; opacity: 0; } }
+
+  /* IMPULSE — pure speed: smeared italic letters with streaks */
+  .icon-imp { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,200,60,.55); background: linear-gradient(135deg, rgba(60,30,6,.7), rgba(8,10,30,.8)); letter-spacing: 8px; }
+  .icon-imp span { display: inline-block; position: relative; z-index: 1; font-size: 36px; font-style: italic; color: #fff3b0; text-shadow: -6px 0 0 rgba(255,150,40,.55), -12px 0 0 rgba(255,150,40,.3), -18px 0 0 rgba(255,150,40,.12); animation: imp-zoom 1.6s infinite ease-in-out; }
+  .icon-imp .a2 { animation-delay: .1s; } .icon-imp .a3 { animation-delay: .2s; }
+  .icon-imp::before { content: ""; position: absolute; left: -50%; top: 18%; width: 50%; height: 2px; background: linear-gradient(90deg, transparent, #ffd24a); box-shadow: 0 18px 0 rgba(255,210,74,.7), 0 34px 0 rgba(255,210,74,.5), 30px 50px 0 rgba(255,210,74,.35); animation: imp-streak 1.1s linear infinite; }
+  @keyframes imp-zoom { 0%,100% { transform: translateX(-4px) skewX(-8deg); } 50% { transform: translateX(6px) skewX(-14deg); } }
+  @keyframes imp-streak { from { left: -50%; } to { left: 130%; } }
+
   .game-genre {
     font-size: 11px;
     color: rgba(255, 255, 255, 0.55);
@@ -878,14 +981,25 @@ const games = [
     available: true,
   },
   {
-    title: "Drazelect",
-    icon: "DRZ",
-    iconHtml: '<div class="game-icon icon-drz"><span class="z1">D</span><span class="z2">R</span><span class="z3">Z</span></div>',
+    title: "PIXEL WARS",
+    icon: "PXW",
+    iconHtml: '<div class="game-icon icon-pxw"><span class="a1">P</span><span class="a2">X</span><span class="a3">W</span></div>',
+    genre: "Strategy",
+    category: "action",
+    description: "You don't fight — you upgrade. Stations send out a soldier every few seconds: swordsmen, knights, archers, mages and cavalry. Unlock stations, speed them up, and forge better weapons and armor to crush the monster lair.",
+    tags: ["Idle Strategy", "Upgrades", "Armies", "Pixel Art"],
+    url: "pixelwars.html",
+    available: true,
+  },
+  {
+    title: "IMPULSE",
+    icon: "IMP",
+    iconHtml: '<div class="game-icon icon-imp"><span class="a1">I</span><span class="a2">M</span><span class="a3">P</span></div>',
     genre: "Action",
     category: "action",
-    description: "You are a dragon. Pick your starting move from all 18 types — Tackle, Ember, Water Gun, Razor Leaf, Thunder Shock, Ice Shard, Karate Chop, Poison Sting, Mud-Slap, Gust, Confusion, Bug Bite, Rock Throw, Lick, Dragon Breath, Bite, Metal Claw, or Fairy Wind. Level up killing monsters; every 10 levels unlocks a new ability slot. Die to earn coins for the Dragon's Hoard, where you can buy elite moves like Flamethrower, Ice Beam, Shadow Ball, Solar Beam, Blizzard, Draco Meteor, Hyper Beam, and legendary Psystrike. Remap any slot to any key you want.",
-    tags: ["All 18 Types", "30+ Moves", "Custom Keys", "Roguelite"],
-    url: "drazelect.html",
+    description: "You are pure momentum. Thrust with real F = m·a physics, and the faster you move, the harder your spear hits. Ram enemies, slam them into walls and each other — the mobs are slow, but there are a lot of them.",
+    tags: ["Physics", "Momentum", "Speed", "Waves"],
+    url: "impulse.html",
     available: true,
   },
   {
@@ -902,7 +1016,7 @@ const games = [
   {
     title: "Creature Champs",
     icon: "CHA",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#ff6b3d,#b8123a);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #ff8a4a,inset 0 0 10px rgba(255,255,255,.35);position:relative;overflow:hidden"><span style="color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px #ff8a4a;-webkit-text-stroke:1px rgba(0,0,0,.35)">CHA</span><i style="position:absolute;left:-30%;top:-60%;width:160%;height:80%;background:rgba(255,255,255,.22);transform:rotate(-12deg)"></i></div>',
+    iconHtml: '<div class="game-icon icon-cha"><span class="a1">C</span><span class="a2">H</span><span class="a3">A</span></div>',
     genre: "Adventure",
     category: "adventure",
     description: "Pick an element, get a random creature, and battle rival trainers up the ranks to #1. Hatch eggs, buy elements, fuse creatures, train new moves — then restart with +5% attack.",
@@ -913,7 +1027,7 @@ const games = [
   {
     title: "Scavenge & Slay",
     icon: "SCV",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#4fd16a,#1b6b5a);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #6bff9a,inset 0 0 10px rgba(255,255,255,.35);position:relative;overflow:hidden"><span style="color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px #6bff9a;-webkit-text-stroke:1px rgba(0,0,0,.35)">SCV</span><i style="position:absolute;left:-30%;top:-60%;width:160%;height:80%;background:rgba(255,255,255,.22);transform:rotate(-12deg)"></i></div>',
+    iconHtml: '<div class="game-icon icon-scv"><span class="a1">S</span><span class="a2">C</span><span class="a3">V</span></div>',
     genre: "Action",
     category: "adventure",
     description: "Gather materials for one minute, craft weapons (or use the ones you own), then fight through five rooms and a boss for coins and new recipes.",
@@ -924,7 +1038,7 @@ const games = [
   {
     title: "Primordial",
     icon: "EVO",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#4ab8ff,#7a3dd8);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #8ad0ff,inset 0 0 10px rgba(255,255,255,.35);position:relative;overflow:hidden"><span style="color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px #8ad0ff;-webkit-text-stroke:1px rgba(0,0,0,.35)">EVO</span><i style="position:absolute;left:-30%;top:-60%;width:160%;height:80%;background:rgba(255,255,255,.22);transform:rotate(-12deg)"></i></div>',
+    iconHtml: '<div class="game-icon icon-evo"><span class="a1">E</span><span class="a2">V</span><span class="a3">O</span></div>',
     genre: "Action",
     category: "adventure",
     description: "Start as a single molecule and evolve through 11 worlds in three ages: Ancient (early life, dinosaurs, legends), Current (today's oceans, wilds and skies) and Future (mythical creatures, upgraded). Beat each boss to unlock the next world.",
@@ -935,7 +1049,7 @@ const games = [
   {
     title: "Glacier Crates",
     icon: "GLC",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#7fe0ff,#2a6fd8);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #8fe8ff,inset 0 0 10px rgba(255,255,255,.35);position:relative;overflow:hidden"><span style="color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px #8fe8ff;-webkit-text-stroke:1px rgba(0,0,0,.35)">GLC</span><i style="position:absolute;left:-30%;top:-60%;width:160%;height:80%;background:rgba(255,255,255,.22);transform:rotate(-12deg)"></i></div>',
+    iconHtml: '<div class="game-icon icon-glc"><span class="a1">G</span><span class="a2">L</span><span class="a3">C</span></div>',
     genre: "Puzzle",
     category: "puzzle",
     description: "Push every crate onto a goal, but watch the ice: crates keep sliding until something stops them. 30 hand-picked levels, each proven solvable, with par scores and star ratings.",
@@ -946,7 +1060,7 @@ const games = [
   {
     title: "HUSH",
     icon: "HSH",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#7a6bff,#1a1450);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #8a9bff,inset 0 0 10px rgba(255,255,255,.3);position:relative;overflow:hidden"><span style="color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px #8a9bff;-webkit-text-stroke:1px rgba(0,0,0,.35)">HSH</span><i style="position:absolute;left:-30%;top:-60%;width:160%;height:80%;background:rgba(255,255,255,.22);transform:rotate(-12deg)"></i></div>',
+    iconHtml: '<div class="game-icon icon-hsh"><span class="a1">H</span><span class="a2">S</span><span class="a3">H</span></div>',
     genre: "Action",
     category: "action",
     description: "Time only moves when you move. Freeze the bullet storm, plan your path, then dash-slash through enemies. Upgrades every wave and a boss every fifth.",
@@ -957,7 +1071,7 @@ const games = [
   {
     title: "SKYSMASH",
     icon: "SKY",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#3ab8ff,#10285a);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #5ac8ff,inset 0 0 8px rgba(255,255,255,.3);text-shadow:0 0 8px #fff,0 2px 0 #0a1a3a;color:#fff">SKY</div>',
+    iconHtml: '<div class="game-icon icon-sky"><span class="a1">S</span><span class="a2">K</span><span class="a3">Y</span></div>',
     genre: "Action",
     category: "action",
     description: "Dash up, dive down, glide sideways, and smash monsters with your gust-powered smasher. Touch the floor and you die. Unlock abilities every wave, and watch out: the monsters learn to smash too.",
@@ -968,7 +1082,7 @@ const games = [
   {
     title: "DRAGONBOND",
     icon: "DRB",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#ff8a3a,#5a1a0a);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #ff9a4a,inset 0 0 8px rgba(255,255,255,.3);text-shadow:0 0 8px #fff,0 2px 0 #3a0a00;color:#fff">DRB</div>',
+    iconHtml: '<div class="game-icon icon-drb"><span class="a1">D</span><span class="a2">R</span><span class="a3">B</span></div>',
     genre: "Action RPG",
     category: "action",
     description: "Raise a dragon, learn its powers through training trials and levelling, and transform into it to fly, breathe your element and take on the Shadow Wyrm.",
@@ -979,7 +1093,7 @@ const games = [
   {
     title: "TOWER CLASH",
     icon: "TWR",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#4a6ae0,#0a1a4a);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #6a8aff,inset 0 0 8px rgba(255,255,255,.3);text-shadow:0 0 8px #fff,0 2px 0 #00103a;color:#fff">TWR</div>',
+    iconHtml: '<div class="game-icon icon-twr"><span class="a1">T</span><span class="a2">W</span><span class="a3">R</span></div>',
     genre: "Arena Action",
     category: "action",
     description: "You are a tower in a 3-point-perspective arena. Aim your turrets, craft and decraft weapons from scrap, destroy enemy towers and grow more powerful.",
@@ -990,12 +1104,23 @@ const games = [
   {
     title: "ARCANE RUSH",
     icon: "ARC",
-    iconHtml: '<div class="game-icon" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#9a5aff,#2a0a5a);border:2px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 0 14px #a06aff,inset 0 0 8px rgba(255,255,255,.3);text-shadow:0 0 8px #fff,0 2px 0 #10003a;color:#fff">ARC</div>',
+    iconHtml: '<div class="game-icon icon-arc"><span class="a1">A</span><span class="a2">R</span><span class="a3">C</span></div>',
     genre: "Action",
     category: "action",
     description: "Survive waves with WASD and spells on keys you choose. Buy and upgrade spells, then save up for Flight, a Smasher and a Spear that hit harder the faster you go.",
     tags: ["Spells", "Rebindable Keys", "Flight", "Upgrades"],
     url: "arcanerush.html",
+    available: true,
+  },
+  {
+    title: "RIFTBLADE",
+    icon: "RFT",
+    iconHtml: '<div class="game-icon icon-rft"><span class="a1">R</span><span class="a2">F</span><span class="a3">T</span></div>',
+    genre: "Arena Action",
+    category: "action",
+    description: "Slow time, aim, and tear through enemies in a single dash-slash. Slice bullets back at shooters, chain bomber blasts, and pick upgrades between waves.",
+    tags: ["Slow-mo", "Dash", "Roguelite", "Waves"],
+    url: "riftblade.html",
     available: true,
   },
 ];
