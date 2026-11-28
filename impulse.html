@@ -75,7 +75,7 @@ const UP=[
  {id:"ram",n:"Ram Plating",d:"Body slams deal 60% more damage and work at lower speed.",max:3,f:()=>{P.ram*=1.6;P.ramMin=Math.max(250,P.ramMin-80)}},
 ];
 function newRun(){mobs=[];orbs=[];fx=[];floats=[];wave=0;score=0;kills=0;runCoins=0;ups={};trail=[];
- P={x:WW/2,y:WH/2,vx:0,vy:0,m:1,F:1500,drag:1.25,hp:100,maxHp:100,r:15,inv:0,hurt:0,atk:null,atkCd:0,cd:.38,reach:1,base:6,leech:0,quake:0,ram:1,ramMin:450,brake:false,ang:0};
+ P={boost:100,x:WW/2,y:WH/2,vx:0,vy:0,m:1,F:1500,drag:1.25,hp:100,maxHp:100,r:15,inv:0,hurt:0,atk:null,atkCd:0,cd:.38,reach:1,base:6,leech:0,quake:0,ram:1,ramMin:450,brake:false,ang:0};
  nextWave()}
 function nextWave(){wave++;mode="play";ui.classList.remove("on");const boss=wave%5===0,n=Math.min(34,6+Math.floor(wave*2.2));const pool=["grunt","grunt"];if(wave>=2)pool.push("dasher");if(wave>=3)pool.push("shooter");if(wave>=4)pool.push("brute");if(wave>=6)pool.push("splitter","splitter");
  spawnQ=[];if(boss)spawnQ.push("titan");for(let i=0;i<(boss?Math.floor(n/2):n);i++)spawnQ.push(pick(pool));spawnT=.3;waveClear=0;say(boss?`WAVE ${wave} — TITAN`:`WAVE ${wave}`,2.2)}
@@ -93,9 +93,9 @@ function spawnMob(type,x,y){const T=MT[type],hs=1+.13*wave;if(x===undefined){let
 
 // ---------- input ----------
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();if(!e.repeat){if(mode==="play"&&(k==="p"||k==="escape"))pauseGame();else if(mode==="pause"&&(k==="p"||k==="escape"))resume()}keys.add(k)});
-addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));addEventListener("blur",()=>{keys.clear();mouse.down=false;if(mode==="play")pauseGame()});
+addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));addEventListener("blur",()=>{keys.clear();mouse.down=false;mouse.boost=false;if(mode==="play")pauseGame()});
 function setM(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height}
-cv.addEventListener("mousemove",setM);cv.addEventListener("mousedown",e=>{setM(e);if(e.button===0){mouse.down=true;attack()}});addEventListener("mouseup",()=>mouse.down=false);cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("mousemove",setM);cv.addEventListener("mousedown",e=>{setM(e);if(e.button===0){mouse.down=true;attack()}if(e.button===2)mouse.boost=true});addEventListener("mouseup",e=>{if(e.button===2)mouse.boost=false;else mouse.down=false});cv.addEventListener("contextmenu",e=>e.preventDefault());
 const wm=()=>({x:mouse.x-W/2+cam.x,y:mouse.y-H/2+cam.y});
 const speed=()=>hyp(P.vx,P.vy);
 
@@ -123,7 +123,8 @@ function update(rdt){
  // thrust: F = m a  ->  a = F/m
  let ax=(keys.has("d")||keys.has("arrowright")?1:0)-(keys.has("a")||keys.has("arrowleft")?1:0),ay=(keys.has("s")||keys.has("arrowdown")?1:0)-(keys.has("w")||keys.has("arrowup")?1:0);const l=hyp(ax,ay)||1;
  P.brake=keys.has("shift");const acc=P.F/P.m;P.vx+=ax/l*acc*dt;P.vy+=ay/l*acc*dt;
- const dr=P.drag*(P.brake?4:1);P.vx*=Math.exp(-dr*dt);P.vy*=Math.exp(-dr*dt);
+ const dr=P.drag*(P.brake?4:1);P.boosting=false;if(mouse.boost&&P.boost>2){const m=wm();let bx=m.x-P.x,by=m.y-P.y,bl=hyp(bx,by)||1;const ba=P.F/P.m*1.0;P.vx+=bx/bl*ba*dt;P.vy+=by/bl*ba*dt;P.boost=Math.max(0,P.boost-48*dt);P.boosting=true;if(Math.random()<.9)fx.push({k:"spark",x:P.x-bx/bl*14,y:P.y-by/bl*14,vx:-bx/bl*260+rnd(-80,80),vy:-by/bl*260+rnd(-80,80),t:.3,max:.3,c:pick(["#ffb02a","#ff6a1a","#fff2a0"])})}else P.boost=Math.min(100,P.boost+(mouse.boost?0:22)*dt);
+ P.vx*=Math.exp(-dr*dt);P.vy*=Math.exp(-dr*dt);
  P.x+=P.vx*dt;P.y+=P.vy*dt;
  if(P.x<P.r){P.x=P.r;if(P.vx<0){P.vx*=-.45;shake=Math.max(shake,Math.min(.3,speed()*.0003))}}if(P.x>WW-P.r){P.x=WW-P.r;if(P.vx>0)P.vx*=-.45}if(P.y<P.r){P.y=P.r;if(P.vy<0)P.vy*=-.45}if(P.y>WH-P.r){P.y=WH-P.r;if(P.vy>0)P.vy*=-.45}
  if(mouse.down)attack();
@@ -194,17 +195,18 @@ function drawMob(e){const T=MT[e.type],x=sx(e.x),y=sy(e.y);if(x<-80||x>W+80||y<-
 function hud(){const sp=speed();ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="bold 18px system-ui";ctx.fillText("WAVE "+wave,20,30);ctx.font="13px system-ui";ctx.fillStyle="#9fb0d8";ctx.fillText("Score "+score,20,50);
  ctx.fillStyle="#000a";ctx.fillRect(20,60,200,14);ctx.fillStyle="#e44a5a";ctx.fillRect(20,60,200*clamp(P.hp/P.maxHp,0,1),14);ctx.fillStyle="#fff";ctx.font="11px system-ui";ctx.fillText("HP "+Math.ceil(P.hp),24,71);
  // speed gauge
- const gx=W/2-150,gy=H-34;ctx.fillStyle="#000a";ctx.fillRect(gx,gy,300,16);const f=clamp(sp/1100,0,1),rm=clamp(P.ramMin/1100,0,1);ctx.fillStyle=`hsl(${50-f*50},100%,55%)`;ctx.fillRect(gx,gy,300*f,16);ctx.strokeStyle="#7ae8ff";ctx.beginPath();ctx.moveTo(gx+300*rm,gy-3);ctx.lineTo(gx+300*rm,gy+19);ctx.stroke();ctx.strokeStyle="#fff4";ctx.strokeRect(gx+.5,gy+.5,299,15);
+ const gx=W/2-150,gy=H-34;ctx.fillStyle="#000a";ctx.fillRect(gx,gy,300,16);const f=clamp(sp/2000,0,1),rm=clamp(P.ramMin/2000,0,1);ctx.fillStyle=`hsl(${50-f*50},100%,55%)`;ctx.fillRect(gx,gy,300*f,16);ctx.strokeStyle="#7ae8ff";ctx.beginPath();ctx.moveTo(gx+300*rm,gy-3);ctx.lineTo(gx+300*rm,gy+19);ctx.stroke();ctx.strokeStyle="#fff4";ctx.strokeRect(gx+.5,gy+.5,299,15);
+ ctx.fillStyle="#000a";ctx.fillRect(20,80,200,10);ctx.fillStyle=P.boost>2?"#ffb02a":"#775522";ctx.fillRect(20,80,200*P.boost/100,10);ctx.fillStyle="#fff";ctx.font="10px system-ui";ctx.textAlign="left";ctx.fillText("BOOST (right click)",24,88);
  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.fillText("SPEED "+Math.round(sp)+"   ·   spear damage ×"+(dmgNow(Math.cos(P.ang),Math.sin(P.ang)).d/P.base).toFixed(1),W/2,gy-8);ctx.font="11px system-ui";ctx.fillStyle="#7ae8ff";ctx.fillText("body-slam armor above the blue line",W/2,gy+31);
  ctx.textAlign="right";ctx.font="12px monospace";ctx.fillStyle="#9fb0d8";ctx.fillText("F = "+Math.round(P.F)+"   m = "+P.m.toFixed(2)+"   a = F/m = "+Math.round(P.F/P.m),W-20,26);ctx.fillText(mobs.length+spawnQ.length+" mobs left",W-20,44);
  // offscreen mob arrows
  for(const e of mobs){const x=sx(e.x),y=sy(e.y);if(x<0||x>W||y<0||y>H){const a=Math.atan2(y-H/2,x-W/2),r=Math.min(W/2-14,(H/2-14)/Math.abs(Math.sin(a)||.001)),ex=W/2+Math.cos(a)*Math.min(W/2-14,Math.abs((H/2-14)/(Math.sin(a)||.001))),ey=H/2+Math.sin(a)*Math.min(H/2-14,Math.abs((W/2-14)/(Math.cos(a)||.001)));ctx.fillStyle=MT[e.type].col+"88";ctx.beginPath();ctx.arc(clamp(ex,10,W-10),clamp(ey,10,H-10),4,0,7);ctx.fill()}}
- ctx.textAlign="center";ctx.font="12px system-ui";ctx.fillStyle="#6f80ac";ctx.fillText("WASD thrust · LEFT CLICK spear thrust toward cursor · SHIFT brake · P pause",W/2,H-6);
+ ctx.textAlign="center";ctx.font="12px system-ui";ctx.fillStyle="#6f80ac";ctx.fillText("WASD thrust · LEFT CLICK spear · RIGHT CLICK (hold) boost toward cursor · SHIFT brake · P pause",W/2,H-6);
  if(msgT>0){ctx.font="bold 34px system-ui";ctx.fillStyle="#fff";ctx.globalAlpha=Math.min(1,msgT);ctx.fillText(msg,W/2,130);ctx.globalAlpha=1}}
 
 // ---------- menus ----------
 function show(h){ui.innerHTML=`<div class="panel">${h}</div>`;ui.classList.add("on")}
-function showTitle(){mode="title";show(`<h1>IMPULSE</h1><p class="muted">You are pure momentum. Thrust with real physics — <b>F = m·a</b> — and your speed becomes your weapon: the faster you move, the harder your spear hits. Slam enemies into walls and into each other. Mobs are slow, but there are a lot of them.</p><button class="big" data-a="again">Launch</button><p class="muted">WASD thrust · Left click: spear thrust toward your cursor (it also lunges you forward)<br>Shift: brake · Ram enemies above the blue speed line to take no damage<br>Best wave ${S.best} · best score ${S.bestScore}</p>`)}
+function showTitle(){mode="title";show(`<h1>IMPULSE</h1><p class="muted">You are pure momentum. Thrust with real physics — <b>F = m·a</b> — and your speed becomes your weapon: the faster you move, the harder your spear hits. Slam enemies into walls and into each other. Mobs are slow, but there are a lot of them.</p><button class="big" data-a="again">Launch</button><p class="muted">WASD thrust · Left click: spear thrust toward your cursor (it also lunges you forward)<br>Right click (hold): boost toward your cursor — drains the boost meter · Shift: brake · Ram enemies above the blue speed line to take no damage<br>Best wave ${S.best} · best score ${S.bestScore}</p>`)}
 function pauseGame(){if(mode!=="play")return;mode="pause";mouse.down=false;show(`<h2>Paused</h2><button class="big" data-a="resume">Resume</button> <button data-a="title">Quit run</button>`)}
 function resume(){mode="play";ui.classList.remove("on")}
 ui.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a;
