@@ -787,6 +787,10 @@
   @keyframes imp-streak { from { left: -50%; } to { left: 130%; } }
 
   /* RING SLAM — a spinning decorated puck */
+  .icon-mon { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,122,42,.55); background: linear-gradient(135deg, rgba(255,122,42,.25), rgba(58,168,255,.25) 50%, rgba(160,120,64,.3)); }
+  .icon-mon span { display: inline-block; font-size: 34px; font-weight: 900; background: linear-gradient(180deg,#fff,#ff9a4a 60%,#3aa8ff); -webkit-background-clip: text; background-clip: text; color: transparent; animation: monb 1.4s ease-in-out infinite; }
+  .icon-mon .a2 { animation-delay: .15s; } .icon-mon .a3 { animation-delay: .3s; }
+  @keyframes monb { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.12); } }
   .icon-rng { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,200,60,.5); background: radial-gradient(circle at 50% 50%, rgba(120,60,200,.35), rgba(10,6,28,.8)); letter-spacing: 8px; }
   .icon-rng span { display: inline-block; position: relative; z-index: 1; font-size: 34px; background: linear-gradient(180deg,#fff6c8,#ffc83a 55%,#d8781a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #4a1a6a); animation: rng-pop 1.5s infinite ease-in-out; }
   .icon-rng .a2 { animation-delay: .15s; } .icon-rng .a3 { animation-delay: .3s; }
@@ -1065,6 +1069,9 @@ PV["impulse.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#070a16");for(let x=0;x<PV_W;x+=40)
 
 
 // ---- Ring Slam: drag back, launch, ricochet-slam ----
+PV["monstermarch.html"]=t=>{t%=5;R(0,0,PV_W,PV_H,"#121a14");for(let x=0;x<PV_W;x+=40)LN(x,0,x,PV_H,"rgba(255,255,255,.05)",1);const cols=["#ff7a2a","#3aa8ff","#a07840","#cfe8f0"];const tw=[[150,50,0],[240,150,1],[330,60,2],[420,140,3]];const px=40+t*80,py=100+Math.sin(t*3)*40;
+for(let i=0;i<4;i++){const [x,y,c]=tw[i];GL(cols[c],12);X.fillStyle=cols[c];X.beginPath();X.arc(x,y,18,0,6.283);X.fill();NG();const a=Math.atan2(py-y,px-x),d=((t*1.2+i*.3)%1)*160;X.fillStyle="#fff";X.beginPath();X.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,4,0,6.283);X.fill()}
+GL("#ff7a2a",14);X.fillStyle="#ff7a2a";X.beginPath();X.arc(px,py,15,0,6.283);X.fill();NG();X.fillStyle="#fff";X.beginPath();X.arc(px+6,py-4,3,0,6.283);X.arc(px+6,py+4,3,0,6.283);X.fill();LN(PV_W-20,10,PV_W-20,PV_H-10,"#ffe27a",3)};
 PV["ringslam.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#0c0a20");X.strokeStyle="rgba(150,120,255,.1)";for(let x=30;x<PV_W;x+=45)LN(x,10,x,PV_H-10,X.strokeStyle,1);for(let y=10;y<PV_H;y+=45)LN(20,y,PV_W-20,y,X.strokeStyle,1);GL("#ff8a1a",12);X.strokeStyle="#ffb02a";X.lineWidth=3;X.strokeRect(12,10,PV_W-24,PV_H-20);NG();
  const pts=[[110,150],[250,60],[390,150]];const pull=fr(t,0.2,1.6),fly=fr(t,1.6,3.6);let rx=110,ry=150;
  if(t>=1.6){const u=fly*2;if(u<1){rx=lp(110,250,u);ry=lp(150,50,u)}else{rx=lp(250,420,u-1);ry=lp(50,150,u-1)}}else{rx=110-pull*16;ry=150+pull*10}
@@ -1182,6 +1189,17 @@ const games = [
     description: "You're a bounce ring — a heavy, decorated puck. Drag backward and let go to shoot forward like a rubber band, ricochet off the walls, and slam into monsters to smash them. The faster you hit, the harder it hurts.",
     tags: ["Slingshot", "Ricochet", "Combos", "Waves"],
     url: "ringslam.html",
+    available: true,
+  },
+  {
+    title: "MONSTER MARCH",
+    icon: "MON",
+    iconHtml: '<div class="game-icon icon-mon"><span class="a1">M</span><span class="a2">O</span><span class="a3">N</span></div>',
+    genre: "Action",
+    category: "action",
+    description: "Tower defense, flipped: you ARE the monster. Run a gauntlet of fire, water, earth and air towers, bite them down, dash through shots and roar to stun. Pick an element form, exploit the weakness wheel, and break through boss gates.",
+    tags: ["Reverse TD", "Elements", "Bosses", "Upgrades"],
+    url: "monstermarch.html",
     available: true,
   },
   {
@@ -1310,7 +1328,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";
