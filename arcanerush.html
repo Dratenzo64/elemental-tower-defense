@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><!-- Hard mode --><script>window.HARD=(function(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}})();</script><!-- End Hard mode --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ARCANE RUSH</title>
 <style>
@@ -68,6 +68,7 @@ const SP={
 const POW={fly:{n:"Flight",d:"Press the fly key to take off. WASD moves freely; jump does nothing while flying.",price:1500},
  smash:{n:"Smasher",d:"Melee slam. In the air it becomes a dive — the faster you go, the harder it hits.",price:1000},
  spear:{n:"Spear",d:"Lunging thrust toward your cursor. The faster you move, the more damage.",price:1000}};
+if(HARD){for(const k in SP)SP[k].price=Math.round(SP[k].price*1.5);for(const k in POW)POW[k].price=Math.round(POW[k].price*1.4)}
 const ACT_NAMES={fly:"Fly / land",smash:"Smasher",spear:"Spear"};
 const defaultBinds=()=>({fly:"q",smash:"e",spear:"r",fireball:"1",frost:"2",lightning:"3",heal:"4",blink:"5",ward:"6",meteor:"7"});
 const defaultSave=()=>({spells:{},smash:0,spear:0,fly:false,binds:defaultBinds(),best:0,wb:false,wbOn:true});
@@ -95,6 +96,7 @@ function nextWave(){wave++;shots=[];const boss=wave%5===0,n=Math.min(16,4+Math.f
  if(boss)spawnQ.push("boss");for(let i=0;i<(boss?Math.floor(n/2):n);i++)spawnQ.push(pool[Math.floor(Math.random()*pool.length)]);
  spawnT=.3;say(boss?`WAVE ${wave} — BOSS`:`WAVE ${wave}`,2.2);mode="play";ui.classList.remove("on")}
 const ET={grunt:{w:30,h:34,hp:34,spd:110,dmg:10,col:"#d85a5a",c:1},flyer:{w:34,h:26,hp:26,spd:140,dmg:8,col:"#e6a04a",c:1},brute:{w:50,h:56,hp:150,spd:62,dmg:20,col:"#9a4ad8",c:3},boss:{w:90,h:80,hp:520,spd:90,dmg:12,col:"#ff3a6a",c:0}};
+if(HARD){for(const k in ET){const m=ET[k];m.hp=Math.round(m.hp*1.6);m.dmg=Math.round(m.dmg*1.4);m.spd=Math.round(m.spd*1.2)}}
 function spawn(type){const T=ET[type],hs=1+.14*wave,left=Math.random()<.5,fl=type==="flyer"||type==="boss";
  const e={type,w:T.w,h:T.h,x:left?-T.w:W,y:fl?rnd(40,200):GY-T.h,vx:0,vy:0,hp:T.hp*hs*(type==="boss"?1+wave*.12:1),dm:T.dmg*(1+.05*wave),cd:rnd(1,2.2),flash:0,slow:0,ph:rnd(0,6),cc:0};
  if(type==="boss"){e.x=W/2-45;e.y=-100}e.max=e.hp;enemies.push(e)}
@@ -334,4 +336,4 @@ showTitle();requestAnimationFrame(loop);
   if(hide){for(var k in down)ku(k)}},250);
 })();
 </script><!-- End Mobile controls -->
-</body></html>
+<!-- Hard toggle --><div id="hard-toggle" style="position:fixed;left:0;top:calc(50% + 34px);z-index:99998;font:700 12px system-ui,sans-serif;padding:8px 10px;border-radius:0 8px 8px 0;cursor:pointer;user-select:none;opacity:.9;color:#fff;background:#2a2f3a;border:1px solid #556;border-left:0"></div><script>(function(){var e=document.getElementById("hard-toggle");e.textContent=window.HARD?"\u2620 HARD: ON":"\u2694 HARD: OFF";if(window.HARD){e.style.background="#a01818";e.style.borderColor="#f55"}e.onclick=function(){if(!confirm((window.HARD?"Turn OFF":"Turn ON")+" Hard Mode? The game restarts and unsaved run progress is lost."))return;try{localStorage.setItem("dratenzo-hard-v1",window.HARD?"0":"1")}catch(x){}location.reload()};e.addEventListener("touchstart",function(ev){ev.stopPropagation()},{passive:true})})();</script><!-- End Hard toggle --></body></html>

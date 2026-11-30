@@ -50,6 +50,18 @@ function runLevel(levelIdx, ctx, maxFrames) {
   let lastX = dbg.player.x, lastY = dbg.player.y;
   const DT = 16.6667;
 
+  // The dash is now unlimited-length (hold-to-extend, GD-orb style) — the
+  // GAME itself never cuts it off, only releasing jump does. So the bot
+  // has to decide for itself how long to hold "w" during a dash, same as
+  // a real player choosing when to let go. Every level's gaps/landings are
+  // tuned around the ORIGINAL fixed dash length (420ms), so that's the
+  // bot's default hold time unless an orb explicitly asks for a different
+  // one via `holdMs` (none do yet, but the field is supported).
+  let pendingHoldMs = 420;
+  let dashFramesHeld = 0;
+  let dashHoldTarget = Math.round(420 / DT);
+  let wasDashing = false;
+
   // Simple scripted-ish autoplay: always hold right + jump periodically,
   // use dash/ghost orbs automatically via pickup (handled by game itself),
   // and climb ladders by holding up when overlapping one, duck under
@@ -70,19 +82,29 @@ function runLevel(levelIdx, ctx, maxFrames) {
       }
     }
 
-    // Predict an about-to-happen dash-orb pickup so we know whether to
-    // steer this dash — orbs can carry an optional `steer: "up"|"down"`
-    // hint. Checked with a generous margin (not the exact touch radius):
-    // this runs on last frame's (pre-movement) position, one frame before
-    // update() itself checks the post-movement position and registers the
-    // real pickup, so a tight radius here can miss it by a hair and only
-    // pick it up a frame late (after dashTimer is already >0, i.e. too
-    // late to steer that dash at all).
-    if (p.dashTimer <= 0) {
-      for (const o of p.dashOrbs) {
-        if (!o.taken) {
-          const ddx = p.x - o.x, ddy = p.y - o.y;
-          if (ddx * ddx + ddy * ddy < (20 + o.r + 30) * (20 + o.r + 30)) activeDashSteer = o.steer || null;
+    // Predict an about-to-happen dash-orb pickup (generous margin, not the
+    // exact touch radius — this runs on last frame's pre-movement position,
+    // one frame before update() checks the real post-movement touch) so we
+    // know which way to steer AND how long to hold "w" for. This checks
+    // regardless of whether a dash is already running: flying through a
+    // SECOND orb mid-burst re-arms the game's dash timer right there too
+    // (a couple of levels, TRIPLE GAP among them, intentionally chain
+    // orbs this way for one continuous multi-gap flight) — so the bot's
+    // own hold-countdown has to refresh at that exact moment as well, or
+    // it'll let go of "w" at the ORIGINAL orb's timer instead of the
+    // extended one and land short.
+    for (const o of p.dashOrbs) {
+      if (!o.taken) {
+        const ddx = p.x - o.x, ddy = p.y - o.y;
+        if (ddx * ddx + ddy * ddy < (20 + o.r + 30) * (20 + o.r + 30)) {
+          activeDashSteer = o.steer || null;
+          pendingHoldMs = o.holdMs || 420;
+          dashFramesHeld = 0;
+          // Match the OLD capped-dash frame count exactly: the original
+          // code applied dash velocity on every frame where the
+          // pre-decrement timer was still >0, which for 420ms/16.6667ms
+          // works out to 26 frames, not 25 (ceil, not round).
+          dashHoldTarget = Math.max(1, Math.ceil(pendingHoldMs / DT));
         }
       }
     }
@@ -95,21 +117,29 @@ function runLevel(levelIdx, ctx, maxFrames) {
     // (the same class of bug documented on resolveAxis/playerBoxHeight).
     // So obstacle-avoidance ducking always takes priority over anything
     // else, dash or not.
+    // Ducking is only ever needed against a SOLID low overhang — while
+    // ghosting, obstacles (including ducks) aren't solid at all, so
+    // flattening would only cost speed (MOVE_MAX_FLAT < MOVE_MAX) for no
+    // reason. Skip it entirely during an active ghost.
     let ducking = false;
-    for (const o of lvl.obstacles) {
-      if (o.h <= 60 && p.x < o.x + o.w + 10 && p.x > o.x - 60 && p.y + 20 >= o.y) {
-        ducking = true;
+    if (!p.ghost) {
+      for (const o of lvl.obstacles) {
+        if (o.h <= 60 && p.x < o.x + o.w + 10 && p.x > o.x - 60 && p.y + 20 >= o.y) {
+          ducking = true;
+        }
       }
     }
 
     if (p.dashTimer > 0) {
-      // Mid-dash: hold the steer key (if any) on top of obstacle-avoidance
-      // ducking — don't let the ladder/gap-jump logic below interfere with
-      // an active dash, since it now responds to W/S too (Geometry-Dash
-      // style steering).
+      // Mid-dash: hold "w" only up to dashHoldTarget frames (~420ms by
+      // default, matching the original fixed dash every level's gaps were
+      // tuned around), then release it — the dash itself has no cap
+      // anymore, so without this the bot would just hold forever and fly
+      // straight through the level.
       keys.add("d");
-      if (ducking || activeDashSteer === "down") keys.add("s");
-      else if (activeDashSteer === "up") keys.add("w");
+      if (dashFramesHeld < dashHoldTarget) keys.add("w");
+      dashFramesHeld++;
+      if (ducking) keys.add("s");
     } else if (onLadder && p.y > onLadder.y + 10) {
       keys.add("w");
     } else {
@@ -191,7 +221,7 @@ function runLevel(levelIdx, ctx, maxFrames) {
   return { ok: false, reason: `did not reach exit within ${maxFrames} frames (x=${dbg.player.x.toFixed(1)}, y=${dbg.player.y.toFixed(1)})` };
 }
 
-function main() {
+function makeSandbox() {
   const src = fs.readFileSync("/tmp/game_hooked.js", "utf8");
 
   const windowObj = {};
@@ -232,6 +262,11 @@ function main() {
   vm.createContext(sandbox);
   vm.runInContext(src, sandbox, { filename: "bounceorb.js" });
 
+  return sandbox;
+}
+
+function main() {
+  const sandbox = makeSandbox();
   const dbg = sandbox.window.__dbg;
   const total = dbg.LEVELS.length;
   console.log(`Total levels: ${total}`);
@@ -250,4 +285,5 @@ function main() {
   process.exit(allOk ? 0 : 1);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { runLevel, makeSandbox };

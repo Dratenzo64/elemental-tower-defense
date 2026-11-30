@@ -887,6 +887,8 @@
   <h1>DRATENZO GAMES</h1>
   <p class="subtitle">// FREE INDIE WEB GAMES · NO INSTALLS, JUST PLAY //</p>
   <p class="subtitle">🪙 ONE COIN · SHARED BY EVERY GAME · BALANCE SHOWN BOTTOM-LEFT</p>
+<div id="hardbar" style="text-align:center;margin:8px 0"><button id="hardbtn" style="font:700 14px system-ui;padding:8px 16px;border-radius:999px;border:1px solid #556;background:#2a2f3a;color:#fff;cursor:pointer"></button><div style="font:12px system-ui;opacity:.7;margin-top:4px">Hard Mode applies to every game</div></div>
+<script>(function(){var b=document.getElementById("hardbtn");function on(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}}function upd(){b.textContent=on()?"\u2620 HARD MODE: ON":"\u2694 HARD MODE: OFF";b.style.background=on()?"#a01818":"#2a2f3a"}b.onclick=function(){try{localStorage.setItem("dratenzo-hard-v1",on()?"0":"1")}catch(e){}upd()};upd()})();</script>
 </header>
 
 <div class="tabs" id="tabs">
@@ -1052,27 +1054,6 @@ PV["arcanerush.html"]=t=>{t%=6;GR(0,PV_H,"#1a1040","#5a3a80");for(let i=0;i<30;i
  const sp=fr(t,3.6,4.2);if(sp>0&&sp<1){LN(px,py,lp(px,400,sp),lp(py,150,sp),"#fff",4);SPK(400,150,sp,8,"#fff",50)}
  for(let i=0;i<4;i++){R(160+i*40,174,34,22,"rgba(0,0,0,.6)");R(164+i*40,178,26,4,["#ff8a3a","#7ae8ff","#e6d84a","#6aff9a"][i]);TX(["1","2","3","4"][i],177+i*40,193,"#ffe27a",10)}TX("WAVE 7",14,20,"#fff",13,"left")};
 
-// ---- Riftblade: slow time, aim, dash-slash ----
-PV["riftblade.html"]=t=>{t%=6;GR(0,PV_H,"#0a0c1e","#150a24");X.strokeStyle="rgba(122,160,255,.08)";for(let x=20;x<PV_W;x+=40)LN(x,0,x,PV_H,X.strokeStyle,1);for(let y=20;y<PV_H;y+=40)LN(0,y,PV_W,y,X.strokeStyle,1);X.strokeStyle="#ff4a8a";GL("#ff2a6a",12);X.lineWidth=3;X.strokeRect(6,6,PV_W-12,PV_H-12);NG();
- const aim=t>1.4&&t<3,sl=fr(t,3,3.25);if(aim)R(0,0,PV_W,PV_H,"rgba(120,200,255,.08)");
- const en=[[250,60],[310,110],[380,150],[200,150]];en.forEach(([x,y],i)=>{if(t>3.15&&i<3){SPK(x,y,Math.min(.5,t-3.15),10,"#ff5a6a",80);return}GL("#ff5a6a",10);R(x-10,y-10,20,20,i===3?"#ffa03a":"#ff5a6a");NG()});
- const bt=aim?.1:1;for(let i=0;i<5;i++){const a=i*.4+.3,d=((t*bt*90+i*40)%240);C(440-Math.cos(a)*d*1.2,40+Math.sin(a)*d*.8,4,"#ff6a5a")}
- let px=80,py=150;if(t>=3)px=lp(80,420,se(sl)),py=lp(150,40,se(sl));else if(t<1.4)px=80+Math.sin(t*3)*10;
- if(aim){X.setLineDash([8,6]);LN(80,150,420,40,"#7ae8ff",2);X.setLineDash([]);RG(420,40,10,"#7ae8ff",2)}
- if(t>=3&&t<3.6)LN(80,150,px,py,"rgba(255,255,255,"+(1-(t-3)/.6)+")",9);
- GL("#7ae8ff",16);PG([[px+14,py-8],[px-10,py-12],[px-4,py-8],[px-10,py+4]],"#fff");NG();for(let i=0;i<3;i++)C(24+i*12,184,3.5,i<(t>3?2:3)?"#7ae8ff":"#1a2a50");
- if(t>3.2&&t<4)TX("3x SLICE!",240,100,"#ffe27a",24);if(aim)TX("TIME SLOWS",240,24,"#7ae8ff",13)};
-
-// ---- Pixel Wars: armies clash in a pixel lane ----
-PV["pixelwars.html"]=t=>{t%=6;const bands=["#5aa0f0","#78b8f8","#a4d0fc"];bands.forEach((c,i)=>R(0,i*38,PV_W,40,c));for(let i=0;i<3;i++){const x=((i*190-t*8)%560)-50;R(x,30+i*14,50,10,"#fff");R(x+10,22+i*14,30,10,"#fff")}R(0,110,PV_W,90,"#4aa83a");R(0,114,PV_W,86,"#5a3a1a");R(0,110,PV_W,8,"#5ac04a");
- R(10,40,60,76,"#8a8a9a");for(let i=0;i<3;i++)R(10+i*22,30,14,12,"#8a8a9a");R(30,80,20,36,"#3a2a1a");R(36,10,3,32,"#ddd");R(39,10,18,10,"#3a6ae0");R(410,36,64,80,"#4a3a3a");R(430,80,24,36,"#14101a");R(420,20,44,18,"#6a2a2a");R(428,24,6,6,"#ff4a2a");R(448,24,6,6,"#ff4a2a");
- const sold=(x,y,c,w,f)=>{const b=Math.floor(t*6+x)%2*2;R(x-4,y-8+b/2,3,8,"#334");R(x+1,y-8-b/2,3,8,"#334");R(x-5,y-20,10,12,c);R(x-4,y-28,8,8,"#f0c8a0");R(x-5,y-30,10,4,w);if(f)R(x+5,y-24,2,16,"#dde")};
- const frontP=200+Math.sin(t*.8)*20;for(let i=0;i<5;i++)sold(frontP-i*22,150+(i%2)*10,["#4a7ae0","#7a8aa8","#3aa860","#4a7ae0","#a060e0"][i],["#9aa0aa","#c8d0dc","#8a5a2a","#ffd24a","#fff"][i],i%2===0);
- for(let i=0;i<4;i++){const x=frontP+60+i*24-Math.max(0,Math.sin(t*3+i))*6;R(x-8,142+(i%2)*10-12,16,12,i%2?"#5ad05a":"#7ab83a");R(x-8,142+(i%2)*10,16,6,i%2?"#4aa84a":"#5a8a2a")}
- for(let k=0;k<3;k++){const u=((t*2+k*.3)%1);LN(lp(frontP-60,frontP+60,u),lp(110,140,u)-Math.sin(u*3.14)*20,lp(frontP-60,frontP+60,u)-6,lp(110,140,u)-Math.sin(u*3.14)*20+4,"#ddd",2)}
- if(t>3.4&&t<4.2){RG(frontP+70,138,(t-3.4)*60,"rgba(192,128,255,"+(1-(t-3.4)/.8)+")",4)}
- R(0,0,PV_W,20,"rgba(10,12,24,.8)");TX("● "+(120+Math.floor(t*40))+" gold",8,14,"#ffd24a",12,"left");TX("STAGE 7",240,14,"#fff",12);for(let i=0;i<5;i++){R(i*96+4,PV_H-22,90,18,"#22263e");R(i*96+8,PV_H-18,12+i*14,10,["#4a7ae0","#7a8aa8","#3aa860","#a060e0","#e0a030"][i])}};
-
 // ---- Impulse: pure momentum ----
 PV["impulse.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#070a16");for(let x=0;x<PV_W;x+=40)R(x,0,1,PV_H,"rgba(100,140,255,.1)");for(let y=0;y<PV_H;y+=40)R(0,y,PV_W,1,"rgba(100,140,255,.1)");X.strokeStyle="#ff9a2a";GL("#ff7a1a",12);X.lineWidth=3;X.strokeRect(4,4,PV_W-8,PV_H-8);NG();
  const px=lp(40,420,se(cl(t/2.6,0,1))),py=100+Math.sin(t*2.4)*50*Math.min(1,t/1),sp=t<2.6?Math.sin(cl(t/2.6,0,1)*Math.PI)*1800+300:300;
@@ -1179,17 +1160,6 @@ const games = [
     description: "A pixelated wave-survival adventure inspired by classic Pokemon. Start with a random common weapon — ranged weapons auto-fire every 0.5s, melee weapons spin around you and bleed enemies. After each wave you earn coins and roll a power-up with rarity weights (40% common, 20% rare, 10% epic, 5% legendary, rest re-roll). Stack lightning/fire/poison/ice orbs, lightning strikes, healing auras and more. Every 10 waves you reach the City of Emberfall to roll new weapons and explore.",
     tags: ["Pixel Art", "Wave Survival", "Loot Rarity", "City Visits"],
     url: "pixelquest.html",
-    available: true,
-  },
-  {
-    title: "PIXEL WARS",
-    icon: "PXW",
-    iconHtml: '<div class="game-icon icon-pxw"><span class="a1">P</span><span class="a2">X</span><span class="a3">W</span></div>',
-    genre: "Strategy",
-    category: "action",
-    description: "You don't fight — you upgrade. Stations send out a soldier every few seconds: swordsmen, knights, archers, mages and cavalry. Unlock stations, speed them up, and forge better weapons and armor to crush the monster lair.",
-    tags: ["Idle Strategy", "Upgrades", "Armies", "Pixel Art"],
-    url: "pixelwars.html",
     available: true,
   },
   {
@@ -1324,17 +1294,6 @@ const games = [
     url: "arcanerush.html",
     available: true,
   },
-  {
-    title: "RIFTBLADE",
-    icon: "RFT",
-    iconHtml: '<div class="game-icon icon-rft"><span class="a1">R</span><span class="a2">F</span><span class="a3">T</span></div>',
-    genre: "Arena Action",
-    category: "action",
-    description: "Slow time, aim, and tear through enemies in a single dash-slash. Slice bullets back at shooters, chain bomber blasts, and pick upgrades between waves.",
-    tags: ["Slow-mo", "Dash", "Roguelite", "Waves"],
-    url: "riftblade.html",
-    available: true,
-  },
 ];
 
 // ============================================================
@@ -1351,7 +1310,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","riftblade.html","pixelwars.html","impulse.html","ringslam.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><!-- Hard mode --><script>window.HARD=(function(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}})();</script><!-- End Hard mode --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>IMPULSE</title>
 <style>
@@ -75,9 +75,9 @@ const UP=[
  {id:"ram",n:"Ram Plating",d:"Body slams deal 60% more damage and work at lower speed.",max:3,f:()=>{P.ram*=1.6;P.ramMin=Math.max(220,P.ramMin-80)}},
 ];
 function newRun(){mobs=[];orbs=[];fx=[];floats=[];wave=0;score=0;kills=0;runCoins=0;ups={};trail=[];
- P={boost:100,x:WW/2,y:WH/2,vx:0,vy:0,m:1,F:1500,drag:1.25,hp:140,maxHp:140,r:15,inv:0,hurt:0,atk:null,atkCd:0,cd:.38,reach:1,base:6,leech:0,quake:0,ram:1,ramMin:380,brake:false,ang:0};
+ P={boost:100,x:WW/2,y:WH/2,vx:0,vy:0,m:1,F:1500,drag:1.25,hp:HARD?100:140,maxHp:HARD?100:140,r:15,inv:0,hurt:0,atk:null,atkCd:0,cd:.38,reach:1,base:6,leech:0,quake:0,ram:1,ramMin:380,brake:false,ang:0};
  nextWave()}
-function nextWave(){wave++;mode="play";ui.classList.remove("on");const boss=wave%5===0,n=Math.min(24,5+Math.floor(wave*1.5));const pool=["grunt","grunt"];if(wave>=2)pool.push("dasher");if(wave>=3)pool.push("shooter");if(wave>=4)pool.push("brute");if(wave>=6)pool.push("splitter","splitter");
+function nextWave(){wave++;mode="play";ui.classList.remove("on");const boss=wave%5===0,n=Math.min(HARD?32:24,Math.floor((5+wave*1.5)*(HARD?1.4:1)));const pool=["grunt","grunt"];if(wave>=2)pool.push("dasher");if(wave>=3)pool.push("shooter");if(wave>=4)pool.push("brute");if(wave>=6)pool.push("splitter","splitter");
  spawnQ=[];if(boss)spawnQ.push("titan");for(let i=0;i<(boss?Math.floor(n/2):n);i++)spawnQ.push(pick(pool));spawnT=.3;waveClear=0;say(boss?`WAVE ${wave} — TITAN`:`WAVE ${wave}`,2.2)}
 const MT={
  grunt:{r:14,hp:20,m:1,spd:125,acc:230,dmg:10,col:"#ff5a6a",pts:10},
@@ -88,6 +88,7 @@ const MT={
  mini:{r:9,hp:12,m:.5,spd:200,acc:420,dmg:6,col:"#4ae0b0",pts:5},
  titan:{r:60,hp:650,m:30,spd:65,acc:80,dmg:24,col:"#ff3aa0",pts:400},
 };
+if(HARD){for(const k in MT){const m=MT[k];m.hp*=1.7;m.dmg*=1.5;m.spd*=1.25;m.acc*=1.25}}
 function spawnMob(type,x,y){const T=MT[type],hs=1+.085*wave;if(x===undefined){let tries=0;do{const a=rnd(0,6.283),d=rnd(520,820);x=P.x+Math.cos(a)*d;y=P.y+Math.sin(a)*d;tries++}while((x<60||y<60||x>WW-60||y>WH-60)&&tries<30);x=clamp(x,60,WW-60);y=clamp(y,60,WH-60)}
  const e={type,x,y,vx:0,vy:0,r:T.r,m:T.m,hp:T.hp*hs*(type==="titan"?1+wave*.04:1),max:0,dm:T.dmg*.7*(1+.025*wave),flash:0,cd:rnd(1,2.5),hitCd:0,ph:rnd(0,6)};e.max=e.hp;mobs.push(e);return e}
 
@@ -110,7 +111,7 @@ function killMob(e){e.dead=true;kills++;score+=MT[e.type].pts;Wallet.add(e.type=
  for(let i=0;i<12;i++)fx.push({k:"spark",x:e.x,y:e.y,vx:rnd(-300,300),vy:rnd(-300,300),t:.5,max:.5,c:MT[e.type].col});fx.push({k:"ring",x:e.x,y:e.y,r:e.r*2,t:.3,max:.3,c:MT[e.type].col});
  if(P.leech&&P.hp<P.maxHp)P.hp=Math.min(P.maxHp,P.hp+P.leech);
  if(e.type==="splitter"){for(let i=0;i<3;i++){const a=spawnMob("mini",e.x,e.y);const ang=i/3*6.283+rnd(0,1);a.vx=Math.cos(ang)*260;a.vy=Math.sin(ang)*260}}}
-function hurtP(d,kx,ky){if(P.inv>0||mode!=="play")return;P.inv=.9;P.hurt=.3;P.hp-=d;shake=Math.max(shake,.25);P.vx+=kx;P.vy+=ky;if(P.hp<=0)gameOver()}
+function hurtP(d,kx,ky){if(P.inv>0||mode!=="play")return;P.inv=HARD?.5:.9;P.hurt=.3;P.hp-=d;shake=Math.max(shake,.25);P.vx+=kx;P.vy+=ky;if(P.hp<=0)gameOver()}
 function collide(a,b,e){const dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy)||.01,ov=a.r+b.r-d;if(ov<=0)return 0;const nx=dx/d,ny=dy/d,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,ima=1/a.m,imb=1/b.m;
  const tot=ima+imb;a.x-=nx*ov*ima/tot;a.y-=ny*ov*ima/tot;b.x+=nx*ov*imb/tot;b.y+=ny*ov*imb/tot;
  if(rel>0){const j=(1+e)*rel/tot;a.vx-=j*nx*ima;a.vy-=j*ny*ima;b.vx+=j*nx*imb;b.vy+=j*ny*imb;return rel}return 0}
@@ -157,7 +158,7 @@ function update(rdt){
  // camera
  cam.x+=((P.x+P.vx*.22)-cam.x)*Math.min(1,dt*6);cam.y+=((P.y+P.vy*.22)-cam.y)*Math.min(1,dt*6);cam.x=clamp(cam.x,W/2,WW-W/2);cam.y=clamp(cam.y,H/2,WH-H/2);
  if(!mobs.length&&!spawnQ.length&&mode==="play"){waveClear+=dt;if(waveClear>1.2)endWave()}}
-function endWave(){Wallet.earn(10+wave*5,"wave "+wave);if(wave>S.best)S.best=wave;save();P.hp=Math.min(P.maxHp,P.hp+55);orbs=[];offerUpgrades()}
+function endWave(){Wallet.earn(10+wave*5,"wave "+wave);if(wave>S.best)S.best=wave;save();P.hp=Math.min(P.maxHp,P.hp+(HARD?20:55));orbs=[];offerUpgrades()}
 function offerUpgrades(){mode="upgrade";const pool=UP.filter(u=>(ups[u.id]||0)<u.max),cs=[];while(cs.length<3&&pool.length)cs.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  show(`<h2>Wave ${wave} cleared</h2><p class="muted">Choose an upgrade.</p><div class="cards">${cs.map(u=>`<div class="card" data-a="up" data-id="${u.id}"><b>${u.n}${ups[u.id]?" "+(ups[u.id]+1):""}</b><span>${u.d}</span></div>`).join("")}</div>`)}
 function gameOver(){mode="over";if(wave>S.best)S.best=wave;if(score>S.bestScore)S.bestScore=score;save();show(`<h1 style="font-size:38px">SHATTERED</h1><p>Reached wave <b>${wave}</b> · score <b>${score}</b> · ${kills} kills<br>+${runCoins} 🪙<br><span class="muted">Best wave ${S.best} · best score ${S.bestScore}</span></p><button class="big" data-a="again">Run it back</button> <button data-a="title">Title</button>`)}
@@ -284,4 +285,4 @@ showTitle();requestAnimationFrame(loop);
   if(hide){for(var k in down)ku(k)}},250);
 })();
 </script><!-- End Mobile controls -->
-</body></html>
+<!-- Hard toggle --><div id="hard-toggle" style="position:fixed;left:0;top:calc(50% + 34px);z-index:99998;font:700 12px system-ui,sans-serif;padding:8px 10px;border-radius:0 8px 8px 0;cursor:pointer;user-select:none;opacity:.9;color:#fff;background:#2a2f3a;border:1px solid #556;border-left:0"></div><script>(function(){var e=document.getElementById("hard-toggle");e.textContent=window.HARD?"\u2620 HARD: ON":"\u2694 HARD: OFF";if(window.HARD){e.style.background="#a01818";e.style.borderColor="#f55"}e.onclick=function(){if(!confirm((window.HARD?"Turn OFF":"Turn ON")+" Hard Mode? The game restarts and unsaved run progress is lost."))return;try{localStorage.setItem("dratenzo-hard-v1",window.HARD?"0":"1")}catch(x){}location.reload()};e.addEventListener("touchstart",function(ev){ev.stopPropagation()},{passive:true})})();</script><!-- End Hard toggle --></body></html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- Hard mode --><script>window.HARD=(function(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}})();</script><!-- End Hard mode -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scavenge & Slay</title>
@@ -48,6 +48,35 @@
   <div id="toast">Saved</div>
 </div></div>
 <script>
+/* ===== Dratenzo wallet: ONE coin balance shared by every game (same-origin localStorage) ===== */
+const Wallet = (() => {
+  const KEY = "dratenzo-wallet-v1";
+  let mem = { coins: 0, m: {} }, loaded = false, pill = null, pop = null, popT = 0;
+  const read = () => { if (loaded) return mem; loaded = true; try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && typeof d.coins === "number") mem = { coins: d.coins, m: d.m || {} }; } } catch (e) {} return mem; };
+  const write = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+  const css = "position:fixed;left:8px;bottom:8px;z-index:2147483000;background:rgba(15,20,35,.82);color:#ffd54a;border:1px solid rgba(255,213,74,.5);border-radius:999px;padding:4px 12px;font:700 14px system-ui,sans-serif;pointer-events:none;box-shadow:0 0 10px rgba(255,213,74,.25)";
+  function mount() {
+    if (pill || !document.body) return;
+    pill = document.createElement("div"); pill.id = "wallet-pill"; pill.style.cssText = css;
+    pop = document.createElement("div"); pop.style.cssText = css.replace("bottom:8px", "bottom:44px") + ";opacity:0;transition:opacity .3s;color:#9affb0;border-color:rgba(154,255,176,.5)";
+    document.body.appendChild(pill); document.body.appendChild(pop); api.refresh();
+  }
+  const api = {
+    get() { return Math.floor(read().coins); },
+    set(n) { read(); mem.coins = Math.max(0, Math.floor(n) || 0); write(); api.refresh(); },
+    add(n) { api.set(api.get() + n); },
+    earn(n, why) { n = Math.floor(n); if (!(n > 0)) return; api.add(n); api.pop("+" + n + " 🪙" + (why ? " " + why : "")); },
+    floor(n) { if (api.get() < n) api.set(n); },
+    migrate(game, legacy) { read(); if (mem.m[game]) return; mem.m[game] = 1; mem.coins += Math.max(0, Math.floor(legacy) || 0); write(); },
+    bind(obj, prop, game) { api.migrate(game, obj[prop]); Object.defineProperty(obj, prop, { get: () => api.get(), set: v => api.set(v), enumerable: true, configurable: true }); api.refresh(); },
+    refresh() { if (pill) pill.textContent = "🪙 " + api.get(); },
+    pop(t) { if (!pop) return; pop.textContent = t; pop.style.opacity = 1; clearTimeout(popT); popT = setTimeout(() => { pop.style.opacity = 0; }, 1400); },
+  };
+  window.addEventListener("storage", e => { if (e.key === KEY) { loaded = false; api.refresh(); } });
+  if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+  return api;
+})();
+/* ===== end wallet ===== */
 // ============================================================
 // DATA
 // ============================================================
@@ -67,13 +96,24 @@ const WEAPONS = {
   hammer: { n: "War Hammer",    t: "m", d: 75, cd: .9,  rng: 84, arc: 2.8, h: 3, cost: { stone: 200, iron: 200 }, unlock: 700 },
   flame:  { n: "Flame Blade",   t: "m", d: 52, cd: .3,  rng: 80, arc: 2.2, h: 3, cost: { iron: 150, crystal: 150 }, unlock: 1000 },
   storm:  { n: "Storm Bow",     t: "r", d: 22, cd: .16, spd: 780, h: 2, cost: { wood: 200, crystal: 200 }, unlock: 1200 },
+  dagger: { n: "Dagger",        t: "m", d: 11, cd: .14, rng: 48, arc: 1.5, h: 1, cost: { iron: 120 }, unlock: 400 },
+  spear:  { n: "Spear",         t: "m", d: 30, cd: .45, rng: 112, arc: .6, h: 2, cost: { wood: 150, iron: 100 }, unlock: 600 },
+  knives: { n: "Throwing Knives", t: "r", d: 12, cd: .12, spd: 900, h: 1, cost: { iron: 150, wood: 50 }, unlock: 700 },
+  mace:   { n: "Spiked Mace",   t: "m", d: 55, cd: .7,  rng: 66, arc: 2.6, h: 2, cost: { wood: 100, stone: 200 }, unlock: 800 },
+  scatter:{ n: "Scatter Bow",   t: "r", d: 12, cd: .6,  spd: 700, h: 1, multi: 5, spread: .22, cost: { wood: 200, stone: 100 }, unlock: 900 },
+  katana: { n: "Katana",        t: "m", d: 45, cd: .22, rng: 84, arc: 1.7, h: 2, cost: { iron: 250, crystal: 80 }, unlock: 1500 },
+  beam:   { n: "Arcane Beam",   t: "r", d: 40, cd: .5,  spd: 1000, h: 2, pierce: true, cost: { crystal: 250, iron: 100 }, unlock: 1800 },
+  scythe: { n: "Scythe",        t: "m", d: 60, cd: .5,  rng: 100, arc: 3.4, h: 3, cost: { iron: 200, crystal: 200 }, unlock: 2200 },
+  gatling:{ n: "Gatling Crossbow", t: "r", d: 15, cd: .08, spd: 850, h: 2, cost: { iron: 300, wood: 200, stone: 100 }, unlock: 2500 },
+  dragon: { n: "Dragon Staff",  t: "r", d: 35, cd: .4,  spd: 650, h: 3, multi: 3, spread: .18, pierce: true, cost: { crystal: 300, iron: 200, wood: 100 }, unlock: 3000 },
+  voidh:  { n: "Void Hammer",   t: "m", d: 140, cd: 1.1, rng: 96, arc: 3.2, h: 3, cost: { stone: 300, iron: 300, crystal: 200 }, unlock: 4000 },
 };
 const RECIPES = Object.keys(WEAPONS).filter(k => WEAPONS[k].cost);
 const NODE = { wood: { hp: 3, w: 40 }, stone: { hp: 4, w: 30 }, iron: { hp: 5, w: 20 }, crystal: { hp: 6, w: 10 } };
 const MAX_CARRY = 4; // most weapons you can bring
 const W = 1280, H = 720;          // what you see
 const WW = 3840, WH = 2160;       // the whole map (3x wider and taller)
-const GATHER_TIME = 60;
+const GATHER_TIME = HARD?40:60;
 
 // ============================================================
 // SAVE (same SAVE_KEY / JSON blob / try-catch pattern as the other games)
@@ -113,7 +153,7 @@ function startRun() {
   if (!Array.isArray(S.loadout)) S.loadout = S.vault.slice(0, MAX_CARRY);
   const bring = S.loadout.filter(k => k === "fists" || S.vault.includes(k));
   run = { inv: bring.length ? bring : ["fists"], cur: 0, time: GATHER_TIME, t: 0, kills: 0, coins: 0, found: [], dead: false, spawnT: 1 };
-  P = { x: WW / 2, y: WH / 2, hp: 100, max: 100, iframes: 0, cd: 0, swing: 0, swingAng: 0, swingW: null, hit: new Set() };
+  P = { x: WW / 2, y: WH / 2, hp: HARD?70:100, max: HARD?70:100, iframes: 0, cd: 0, swing: 0, swingAng: 0, swingW: null, hit: new Set() };
   nodes = []; items = []; foes = []; shots = [];
   for (let i = 0; i < 90; i++) nodes.push(newNode());
   mode = "gather"; ui.classList.remove("on");
@@ -135,7 +175,7 @@ function spawnFoe() {
   const def = { slime: [30, 85, 10, 14], archer: [25, 60, 8, 14], brute: [95, 55, 20, 22] }[type];
   const a = Math.random() * 7, d = rnd(480, 700);
   const x = Math.max(40, Math.min(WW - 40, P.x + Math.cos(a) * d)), y = Math.max(40, Math.min(WH - 40, P.y + Math.sin(a) * d));
-  foes.push({ type, x, y, hp: def[0] * s, max: def[0] * s, spd: def[1], dmg: def[2] * Math.min(2.5, s), r: def[3], cd: rnd(.5, 2), flash: 0, s });
+  foes.push({ type, x, y, hp: def[0] * s * (HARD?1.5:1), max: def[0] * s * (HARD?1.5:1), spd: def[1] * (HARD?1.2:1), dmg: def[2] * Math.min(2.5, s) * (HARD?1.4:1), r: def[3], cd: rnd(.5, 2), flash: 0, s });
 }
 function killFoe(e) {
   run.kills++; S.kills++;
@@ -227,7 +267,11 @@ function useWeapon() {
   } else if (mouse.down) {
     if (w.t !== "r") { say("This is a melee weapon — press F to swing"); return; }
     P.cd = w.cd;
-    shots.push({ x: P.x, y: P.y, vx: Math.cos(ang) * w.spd, vy: Math.sin(ang) * w.spd, d: w.d, h: w.h, pierce: w.pierce, mine: true, life: 1.2, hit: new Set() });
+    const n = w.multi || 1;
+    for (let i = 0; i < n; i++) {
+      const a = ang + (i - (n - 1) / 2) * (w.spread || 0);
+      shots.push({ x: P.x, y: P.y, vx: Math.cos(a) * w.spd, vy: Math.sin(a) * w.spd, d: w.d, h: w.h, pierce: w.pierce, mine: true, life: 1.2, hit: new Set() });
+    }
   }
 }
 function applyMelee() {
@@ -468,8 +512,77 @@ function loop(now) {
   retreatBtn.style.display = mode === "fight" ? "block" : "none";
   requestAnimationFrame(loop);
 }
-load(); showMenu();
+load(); Wallet.bind(S, "coins", "scavenger"); showMenu();
 requestAnimationFrame(loop);
 </script>
-</body>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eebed1c38ff64fe198b5966a87ab3236"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Exit to Index --><a id="exit-to-index" href="index.html" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(10,12,24,.78);color:#fff;font:700 12px/1 system-ui,sans-serif;padding:9px 12px 9px 9px;border-radius:0 10px 10px 0;border:1px solid rgba(255,255,255,.35);border-left:0;text-decoration:none;letter-spacing:.3px;opacity:.7;transition:opacity .15s,padding .15s;box-shadow:2px 2px 10px rgba(0,0,0,.4)" onmouseover="this.style.opacity=1;this.style.paddingLeft='14px'" onmouseout="this.style.opacity=.7;this.style.paddingLeft='9px'">&#9664; Exit to Index</a><!-- End Exit to Index -->
+<!-- Mobile controls --><script>window.__MOBILE_CFG={};</script><script>(function(){
+ if(window.__mcLoaded)return;window.__mcLoaded=true;
+ var isTouch=("ontouchstart" in window)||(navigator.maxTouchPoints>0)||(window.matchMedia&&matchMedia("(pointer: coarse)").matches);
+ if(!isTouch)return;
+ var cfg=window.__MOBILE_CFG||{};
+ var css=document.createElement("style");
+ css.textContent="html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}"+
+ ".mc-joy{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.32);z-index:2147482000;touch-action:none;user-select:none;-webkit-user-select:none}"+
+ ".mc-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 10px rgba(0,0,0,.4)}"+
+ ".mc-btn{position:fixed;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font:700 12px/1.1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2147482000;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 1px 3px #000}"+
+ ".mc-btn.on{background:rgba(255,255,255,.45)}.mc-hide{display:none!important}"+
+ "#mc-rotate{position:fixed;inset:0;z-index:2147483600;background:rgba(6,8,20,.96);color:#fff;font:600 18px system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}"+
+ "#mc-rotate .ph{font-size:56px;animation:mcrot 2s infinite ease-in-out}@keyframes mcrot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}"+
+ "#mc-rotate button{font:700 14px system-ui;background:#2a5ae0;color:#fff;border:0;border-radius:8px;padding:9px 18px}";
+ document.head.appendChild(css);
+ if(!document.querySelector('meta[name="viewport"]')){var m=document.createElement("meta");m.name="viewport";m.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";document.head.appendChild(m)}
+ // ---- rotate hint (portrait) ----
+ var rot=document.createElement("div");rot.id="mc-rotate";rot.innerHTML='<div class="ph">📱</div><div>Rotate your phone sideways<br>for the best view</div><button>Play anyway</button>';document.body.appendChild(rot);
+ var dismissed=false;rot.querySelector("button").addEventListener("click",function(){dismissed=true;rot.style.display="none"});
+ function chkRot(){rot.style.display=(!dismissed&&innerHeight>innerWidth*1.05)?"flex":"none"}
+ addEventListener("resize",chkRot);addEventListener("orientationchange",function(){dismissed=false;setTimeout(chkRot,200)});chkRot();
+ // ---- synthetic input ----
+ var down={};
+ function kEvt(type,key){var code=key.length===1&&/[a-z]/i.test(key)?"Key"+key.toUpperCase():key===" "?"Space":key==="shift"?"ShiftLeft":key;var k=key==="shift"?"Shift":key;
+  var e=new KeyboardEvent(type,{key:k,code:code,bubbles:true,cancelable:true,shiftKey:key==="shift"});document.body.dispatchEvent(e)}
+ function kd(key){if(down[key])return;down[key]=1;kEvt("keydown",key)}
+ function ku(key){if(!down[key])return;down[key]=0;kEvt("keyup",key)}
+ var cv=document.querySelector("canvas"),last={x:innerWidth/2,y:innerHeight/2};
+ function mEvt(type,x,y,btn,target){var e=new MouseEvent(type,{clientX:x,clientY:y,button:btn,buttons:type==="mouseup"?0:(btn===2?2:1),bubbles:true,cancelable:true,view:window});(target||cv||document.body).dispatchEvent(e)}
+ // ---- joystick ----
+ var joyEl=null;
+ if(cfg.joy){
+  joyEl=document.createElement("div");joyEl.className="mc-joy";joyEl.innerHTML='<div class="mc-knob"></div>';document.body.appendChild(joyEl);
+  var knob=joyEl.firstChild,pid=null,J=cfg.joy,cur={};
+  function setKeys(want){for(var k in J){var key=J[k];if(want[k])kd(key);else ku(key)}}
+  function upd(e){var r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=r.width/2-8;if(l>m){dx=dx/l*m;dy=dy/l*m}knob.style.transform="translate("+dx+"px,"+dy+"px)";var t=m*.32;setKeys({left:dx<-t,right:dx>t,up:dy<-t,down:dy>t})}
+  joyEl.addEventListener("pointerdown",function(e){e.preventDefault();pid=e.pointerId;try{joyEl.setPointerCapture(pid)}catch(_){}upd(e)});
+  joyEl.addEventListener("pointermove",function(e){if(e.pointerId===pid)upd(e)});
+  var endJ=function(e){if(e.pointerId!==pid)return;pid=null;knob.style.transform="";setKeys({})};
+  joyEl.addEventListener("pointerup",endJ);joyEl.addEventListener("pointercancel",endJ);
+ }
+ // ---- buttons ----
+ var btns=[],list=cfg.buttons||[],size=cfg.size||(list.length>8?50:60),gap=8,rows=cfg.rows||3;
+ list.forEach(function(b,i){
+  var el=document.createElement("div");el.className="mc-btn";el.textContent=b.label||"";el.style.width=el.style.height=size+"px";
+  var col=Math.floor(i/rows),row=i%rows;el.style.right="calc(max(14px,env(safe-area-inset-right)) + "+(col*(size+gap))+"px)";el.style.bottom="calc(max(14px,env(safe-area-inset-bottom)) + "+(row*(size+gap))+"px)";
+  var key=function(){return typeof b.k==="function"?b.k():b.k},held=null;
+  el.addEventListener("pointerdown",function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add("on");
+   if(b.m!==undefined){mEvt("mousemove",last.x,last.y,0);mEvt("mousedown",last.x,last.y,b.m)}else{held=key();if(held)kd(held)}});
+  var up=function(e){el.classList.remove("on");if(b.m!==undefined){mEvt("mouseup",last.x,last.y,b.m)}else if(held){ku(held);held=null}};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  document.body.appendChild(el);btns.push({el:el,b:b})});
+ // ---- touch on canvas -> mouse (for games that only listen to mouse) ----
+ if(cfg.mouse&&cv){
+  var tid=null;
+  cv.addEventListener("touchstart",function(e){e.preventDefault();var t=e.changedTouches[0];tid=t.identifier;last={x:t.clientX,y:t.clientY};mEvt("mousemove",t.clientX,t.clientY,0);mEvt("mousedown",t.clientX,t.clientY,0)},{passive:false});
+  cv.addEventListener("touchmove",function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===tid){last={x:t.clientX,y:t.clientY};mEvt("mousemove",t.clientX,t.clientY,0)}}},{passive:false});
+  var te=function(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===tid){tid=null;mEvt("mouseup",t.clientX,t.clientY,0)}}};
+  cv.addEventListener("touchend",te);cv.addEventListener("touchcancel",te);
+ }
+ // ---- hide controls over menus; refresh dynamic button visibility ----
+ setInterval(function(){var menu=document.querySelector(cfg.hideWhen||"#ui.on"),hide=!!menu;
+  if(joyEl)joyEl.classList.toggle("mc-hide",hide);
+  btns.forEach(function(o){var v=!hide&&(!o.b.vis||o.b.vis());o.el.classList.toggle("mc-hide",!v)});
+  if(hide){for(var k in down)ku(k)}},250);
+})();
+</script><!-- End Mobile controls -->
+<!-- Hard toggle --><div id="hard-toggle" style="position:fixed;left:0;top:calc(50% + 34px);z-index:99998;font:700 12px system-ui,sans-serif;padding:8px 10px;border-radius:0 8px 8px 0;cursor:pointer;user-select:none;opacity:.9;color:#fff;background:#2a2f3a;border:1px solid #556;border-left:0"></div><script>(function(){var e=document.getElementById("hard-toggle");e.textContent=window.HARD?"\u2620 HARD: ON":"\u2694 HARD: OFF";if(window.HARD){e.style.background="#a01818";e.style.borderColor="#f55"}e.onclick=function(){if(!confirm((window.HARD?"Turn OFF":"Turn ON")+" Hard Mode? The game restarts and unsaved run progress is lost."))return;try{localStorage.setItem("dratenzo-hard-v1",window.HARD?"0":"1")}catch(x){}location.reload()};e.addEventListener("touchstart",function(ev){ev.stopPropagation()},{passive:true})})();</script><!-- End Hard toggle --></body>
 </html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- Hard mode --><script>window.HARD=(function(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}})();</script><!-- End Hard mode -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <title>Element Tower Defense</title>
@@ -359,6 +359,7 @@ const ENEMY_TYPES = {
   boss:   { hp:1400, speed:0.50, reward:300, color:"#c0392b", size:26, name:"Boss"    },
 };
 
+if(HARD){for(const k in ENEMY_TYPES){ENEMY_TYPES[k].hp=Math.round(ENEMY_TYPES[k].hp*1.4);ENEMY_TYPES[k].speed*=1.15;ENEMY_TYPES[k].reward=Math.round(ENEMY_TYPES[k].reward*.8)}}
 // ============================================================
 // WAVES — each spawn entry: [type, count, intervalTicks, startDelay]
 // ============================================================
@@ -467,8 +468,8 @@ function newGame() {
   const baseElements = ["fire","water","earth","air"];
   const startElem = baseElements[Math.floor(Math.random()*baseElements.length)];
   game = {
-    lives: 3,
-    coins: 500,
+    lives: HARD?1:3,
+    coins: HARD?350:500,
     waveNum: 0,
     state: "idle", // idle | spawning | running | victory | defeat
     startElement: startElem,
@@ -2938,5 +2939,5 @@ loop();
   if(hide){for(var k in down)ku(k)}},250);
 })();
 </script><!-- End Mobile controls -->
-</body>
+<!-- Hard toggle --><div id="hard-toggle" style="position:fixed;left:0;top:calc(50% + 34px);z-index:99998;font:700 12px system-ui,sans-serif;padding:8px 10px;border-radius:0 8px 8px 0;cursor:pointer;user-select:none;opacity:.9;color:#fff;background:#2a2f3a;border:1px solid #556;border-left:0"></div><script>(function(){var e=document.getElementById("hard-toggle");e.textContent=window.HARD?"\u2620 HARD: ON":"\u2694 HARD: OFF";if(window.HARD){e.style.background="#a01818";e.style.borderColor="#f55"}e.onclick=function(){if(!confirm((window.HARD?"Turn OFF":"Turn ON")+" Hard Mode? The game restarts and unsaved run progress is lost."))return;try{localStorage.setItem("dratenzo-hard-v1",window.HARD?"0":"1")}catch(x){}location.reload()};e.addEventListener("touchstart",function(ev){ev.stopPropagation()},{passive:true})})();</script><!-- End Hard toggle --></body>
 </html>
