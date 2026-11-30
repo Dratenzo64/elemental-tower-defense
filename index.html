@@ -786,6 +786,16 @@
   @keyframes imp-zoom { 0%,100% { transform: translateX(-4px) skewX(-8deg); } 50% { transform: translateX(6px) skewX(-14deg); } }
   @keyframes imp-streak { from { left: -50%; } to { left: 130%; } }
 
+  /* RING SLAM — a spinning decorated puck */
+  .icon-rng { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,200,60,.5); background: radial-gradient(circle at 50% 50%, rgba(120,60,200,.35), rgba(10,6,28,.8)); letter-spacing: 8px; }
+  .icon-rng span { display: inline-block; position: relative; z-index: 1; font-size: 34px; background: linear-gradient(180deg,#fff6c8,#ffc83a 55%,#d8781a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #4a1a6a); animation: rng-pop 1.5s infinite ease-in-out; }
+  .icon-rng .a2 { animation-delay: .15s; } .icon-rng .a3 { animation-delay: .3s; }
+  .icon-rng::before { content: ""; position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; border: 5px dotted rgba(255,200,60,.55); animation: rng-spin 5s linear infinite; }
+  .icon-rng::after { content: ""; position: absolute; left: -20px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6c8, #ffb02a 60%, #d8781a); box-shadow: 0 0 10px #ffb02a; animation: rng-bounce 2.6s linear infinite; }
+  @keyframes rng-pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  @keyframes rng-spin { to { transform: rotate(360deg); } }
+  @keyframes rng-bounce { 0% { left: -20px; top: 14px; } 40% { left: 80%; top: 70%; } 60% { left: 62%; top: 4px; } 100% { left: 120%; top: 50%; } }
+
   .game-genre {
     font-size: 11px;
     color: rgba(255, 255, 255, 0.55);
@@ -954,15 +964,6 @@ PV["pixelquest.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#4a8a3a");for(let x=0;x<PV_W;x+=
  const cp=(t*1.6)%1;R(px+60,py-cp*30-20,6,6,"#ffd24a");TX("+5",px+70,py-cp*30-26,"#ffd24a",11);
  R(8,8,80,8,"#000");R(10,10,76*(.5+.4*Math.sin(t)),4,"#e84a4a");TX("WAVE 4",PV_W-10,20,"#fff",12,"right")};
 
-// ---- PokeQuiz: silhouette reveal ----
-PV["pokequiz.html"]=t=>{t%=6;GR(0,PV_H,"#2a6ad8","#1a2a7a");const rev=fr(t,2.6,3.1);X.fillStyle="rgba(255,255,255,.1)";for(let i=0;i<10;i++)PG([[240,100],[240+Math.cos(i*.63)*400,100+Math.sin(i*.63)*400],[240+Math.cos(i*.63+.2)*400,100+Math.sin(i*.63+.2)*400]],"rgba(255,255,255,.07)");
- const bob=Math.sin(t*3)*3,cx=240,cy=104+bob,body=rev<1?(rev>0?"#"+[1,1,1].map(_=>"").join(""):"#000"):"#ffb02e";
- const col=rev<=0?"#0a0a14":"#ffb02e",ear=rev<=0?"#0a0a14":"#7a4a1a",belly=rev<=0?"#0a0a14":"#ffe9a0";
- PG([[cx-34,cy-24],[cx-46,cy-70],[cx-14,cy-38]],col);PG([[cx+34,cy-24],[cx+46,cy-70],[cx+14,cy-38]],col);C(cx,cy,48,col);C(cx,cy+16,28,belly);C(cx-16,cy-8,6,rev<=0?"#0a0a14":"#fff");C(cx+16,cy-8,6,rev<=0?"#0a0a14":"#fff");if(rev>0){C(cx-16,cy-8,3,"#000");C(cx+16,cy-8,3,"#000");PG([[cx-34,cy-24],[cx-46,cy-70],[cx-38,cy-30]],ear);PG([[cx+34,cy-24],[cx+46,cy-70],[cx+38,cy-30]],ear)}
- if(rev>0&&rev<1)R(0,0,PV_W,PV_H,"rgba(255,255,255,"+(1-rev)+")");
- TX(rev<=0?"Who's that creature?":"It's … a Fluffox!",240,26,"#fff",16);if(t>3.3){const u=fr(t,3.3,3.8);TX("✔ Correct!  +1",240,184,"rgba(120,255,140,"+u+")",18)}
- for(let i=0;i<3;i++){R(60+i*130,148,110,28,rev<=0?"rgba(255,255,255,.18)":(i===1?"#3aaa4a":"rgba(255,255,255,.12)"));TX(["Fluffox","Emberpup","Glimmer"][i],115+i*130,167,"#fff",12)}};
-
 // ---- BounceOrb: bouncy ball over rolling hills ----
 PV["bounceorb.html"]=t=>{t%=6;GR(0,PV_H,"#8ad0ff","#e8f8ff");C(380,40,22,"#fff3a0");for(let i=0;i<4;i++){const x=((i*170-t*14)%620)-70;C(x,40+i*12%30,18,"rgba(255,255,255,.8)");C(x+22,44+i*12%30,14,"rgba(255,255,255,.8)")}
  const sc=t*130,h=x=>150+Math.sin((x+sc)*.012)*22+Math.sin((x+sc)*.031)*8;X.fillStyle="#5ac04a";X.beginPath();X.moveTo(0,PV_H);for(let x=0;x<=PV_W;x+=8)X.lineTo(x,h(x));X.lineTo(PV_W,PV_H);X.fill();X.fillStyle="#3a9a3a";X.beginPath();X.moveTo(0,PV_H);for(let x=0;x<=PV_W;x+=8)X.lineTo(x,h(x)+14);X.lineTo(PV_W,PV_H);X.fill();
@@ -1081,6 +1082,17 @@ PV["impulse.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#070a16");for(let x=0;x<PV_W;x+=40)
  GL("#ffe14d",16);C(px,py,15,"#fff3b0");NG();if(t>2.2&&t<2.9){LN(px,py,px+80,py+Math.sin(0)*0,"#fff",5);RG(px+80,py,10,"#fff",3)}
  R(PV_W/2-110,PV_H-24,220,12,"rgba(0,0,0,.6)");R(PV_W/2-110,PV_H-24,220*cl(sp/2000,0,1),12,"hsl("+(50-cl(sp/2000,0,1)*50)+",100%,55%)");TX("SPEED "+Math.round(sp),240,PV_H-30,"#fff",11);if(t>2.3&&t<4)TX("×"+(1+Math.max(0,1.6-(t-2.2))*6).toFixed(1)+" DAMAGE",240,34,"#ffe27a",18)};
 
+
+// ---- Ring Slam: drag back, launch, ricochet-slam ----
+PV["ringslam.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#0c0a20");X.strokeStyle="rgba(150,120,255,.1)";for(let x=30;x<PV_W;x+=45)LN(x,10,x,PV_H-10,X.strokeStyle,1);for(let y=10;y<PV_H;y+=45)LN(20,y,PV_W-20,y,X.strokeStyle,1);GL("#ff8a1a",12);X.strokeStyle="#ffb02a";X.lineWidth=3;X.strokeRect(12,10,PV_W-24,PV_H-20);NG();
+ const pts=[[110,150],[250,60],[390,150]];const pull=fr(t,0.2,1.6),fly=fr(t,1.6,3.6);let rx=110,ry=150;
+ if(t>=1.6){const u=fly*2;if(u<1){rx=lp(110,250,u);ry=lp(150,50,u)}else{rx=lp(250,420,u-1);ry=lp(50,150,u-1)}}else{rx=110-pull*16;ry=150+pull*10}
+ const mon=[[330,92],[375,118],[420,140]];mon.forEach(([x,y],i)=>{const hit=t>3.0+i*.18;if(t>3.5+i*.18){SPK(x,y,Math.min(.5,t-3.5-i*.18),9,["#5ae0a0","#ff5a6a","#ffa03a"][i],80);return}let mx=x+(hit?(t-3-i*.18)*70:0);GL(["#5ae0a0","#ff5a6a","#ffa03a"][i],8);C(mx,y,i===1?15:13,["#5ae0a0","#ff5a6a","#ffa03a"][i]);NG();C(mx-3,y-3,3,"#fff");C(mx+4,y-3,3,"#fff")});
+ if(t<1.6){X.strokeStyle="#ff8aaa";X.lineWidth=4;X.beginPath();X.moveTo(rx-12,ry-14-pull*0);X.lineTo(110,150);X.lineTo(rx-12,ry+14);X.stroke();X.setLineDash([6,8]);LN(110,150,250,60,"rgba(255,255,255,.7)",2);LN(250,60,390,150,"rgba(255,255,255,.5)",2);X.setLineDash([]);TX(Math.round(pull*100)+"% power",110,118,"#fff",11)}
+ else if(t<3.6){for(let i=1;i<12;i++){const tt=Math.max(1.6,t-i*.03),u=fr(tt,1.6,3.6)*2,tx=u<1?lp(110,250,u):lp(250,420,u-1),ty=u<1?lp(150,50,u):lp(50,150,u-1);C(tx,ty,18-i*1,"rgba(255,200,60,"+(.35-i*.025)+")")}}
+ const R0=18;X.save();X.translate(rx,ry);X.rotate(t*8);const g=X.createRadialGradient(0,0,4,0,0,R0);g.addColorStop(0,"#fff6c8");g.addColorStop(.55,"#ffc83a");g.addColorStop(1,"#d8781a");GL("#ffb02a",16);X.fillStyle=g;X.beginPath();X.arc(0,0,R0,0,TAU);X.fill();NG();X.strokeStyle="#5a2a6a";X.lineWidth=3;X.beginPath();X.arc(0,0,R0*.66,0,TAU);X.stroke();for(let i=0;i<8;i++){const a=i/8*TAU;C(Math.cos(a)*R0*.66,Math.sin(a)*R0*.66,2,i%2?"#7ae8ff":"#ff4a8a")}X.restore();
+ if(t>3.0&&t<3.9)TX("COMBO x"+(1+Math.floor((t-3)*3.4)),240,34,"#ffe27a",22);TX("WAVE 3",16,24,"#fff",12,"left");for(let i=0;i<3;i++){C(30+i*20,PV_H-22,6,i<(t<1.6?3:2)?"#ffd24a":"#3a2a1a")}};
+
 /* ---- runtime: one shared loop, only animates cards that are on screen ---- */
 (function(){const els=new Map(),vis=new Set(),reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let io=null;
  if("IntersectionObserver" in window)io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target)}},{rootMargin:"60px"});
@@ -1170,17 +1182,6 @@ const games = [
     available: true,
   },
   {
-    title: "PokéQuiz",
-    icon: "PKQ",
-    iconHtml: '<div class="game-icon icon-pkq"><span class="k1">P</span><span class="k2">K</span><span class="k3">Q</span></div>',
-    genre: "Puzzle",
-    category: "puzzle",
-    description: "A silhouette-guessing Pokémon quiz. Pick which generations, legendaries, mythicals, and regional variants (Alolan Raichu, Galarian Meowth, Hisuian Zoroark, and more) you want to include. Every question shows a black silhouette — type the Pokémon name, its region, and its type to score up to 25 points. Zoom-in hints give you a clue but halve the points. 25 questions per quiz, best score saved.",
-    tags: ["Silhouettes", "9 Generations", "Legendaries", "Regional Forms"],
-    url: "pokequiz.html",
-    available: true,
-  },
-  {
     title: "PIXEL WARS",
     icon: "PXW",
     iconHtml: '<div class="game-icon icon-pxw"><span class="a1">P</span><span class="a2">X</span><span class="a3">W</span></div>',
@@ -1197,9 +1198,20 @@ const games = [
     iconHtml: '<div class="game-icon icon-imp"><span class="a1">I</span><span class="a2">M</span><span class="a3">P</span></div>',
     genre: "Action",
     category: "action",
-    description: "You are pure momentum. Thrust with real F = m·a physics, and the faster you move, the harder your spear hits. Ram enemies, slam them into walls and each other — the mobs are slow, but there are a lot of them.",
+    description: "You are pure momentum. Build real momentum, and the faster you move, the harder your spear hits. Ram enemies, slam them into walls and each other — the mobs are slow, but there are a lot of them.",
     tags: ["Physics", "Momentum", "Speed", "Waves"],
     url: "impulse.html",
+    available: true,
+  },
+  {
+    title: "RING SLAM",
+    icon: "RNG",
+    iconHtml: '<div class="game-icon icon-rng"><span class="a1">R</span><span class="a2">N</span><span class="a3">G</span></div>',
+    genre: "Action",
+    category: "action",
+    description: "You're a bounce ring — a heavy, decorated puck. Drag backward and let go to shoot forward like a rubber band, ricochet off the walls, and slam into monsters to smash them. The faster you hit, the harder it hurts.",
+    tags: ["Slingshot", "Ricochet", "Combos", "Waves"],
+    url: "ringslam.html",
     available: true,
   },
   {
@@ -1339,7 +1351,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","pokequiz.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","riftblade.html","pixelwars.html","impulse.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","riftblade.html","pixelwars.html","impulse.html","ringslam.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";
