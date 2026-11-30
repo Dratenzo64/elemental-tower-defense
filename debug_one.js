@@ -48,6 +48,11 @@ console.log("dashOrbs:", JSON.stringify(lvl.dashOrbs), "ghostOrbs:", JSON.string
 
 let stallCounter = 0;
 let activeDashSteer = null;
+const DT = 16.6667;
+let pendingHoldMs = 420;
+let dashFramesHeld = 0;
+let dashHoldTarget = Math.round(420 / DT);
+let wasDashing = false;
 const maxFrame = process.argv[3] ? parseInt(process.argv[3], 10) : 1200;
 for (let frame = 0; frame < maxFrame; frame++) {
   keys.clear();
@@ -56,22 +61,32 @@ for (let frame = 0; frame < maxFrame; frame++) {
   for (const l of lvl.ladders) {
     if (p.x > l.x - 20 && p.x < l.x + l.w + 20 && p.y > l.y - 40 && p.y < l.y + l.h + 40) { onLadder = l; break; }
   }
-  if (p.dashTimer <= 0) {
-    for (const o of p.dashOrbs) {
-      if (!o.taken) {
-        const ddx = p.x - o.x, ddy = p.y - o.y;
-        if (ddx * ddx + ddy * ddy < (20 + o.r + 30) * (20 + o.r + 30)) activeDashSteer = o.steer || null;
+  // Checked regardless of current dash state — flying through a second
+  // orb mid-burst re-arms the game's dash timer, so the bot's own
+  // hold-countdown must refresh right there too (see bot_harness.js).
+  for (const o of p.dashOrbs) {
+    if (!o.taken) {
+      const ddx = p.x - o.x, ddy = p.y - o.y;
+      if (ddx * ddx + ddy * ddy < (20 + o.r + 30) * (20 + o.r + 30)) {
+        activeDashSteer = o.steer || null;
+        pendingHoldMs = o.holdMs || 420;
+        dashFramesHeld = 0;
+        dashHoldTarget = Math.max(1, Math.ceil(pendingHoldMs / DT));
       }
     }
   }
   let ducking = false;
-  for (const o of lvl.obstacles) {
-    if (o.h <= 60 && p.x < o.x + o.w + 10 && p.x > o.x - 60 && p.y + 20 >= o.y) { ducking = true; }
+  if (!p.ghost) {
+    for (const o of lvl.obstacles) {
+      if (o.h <= 60 && p.x < o.x + o.w + 10 && p.x > o.x - 60 && p.y + 20 >= o.y) { ducking = true; }
+    }
   }
   if (p.dashTimer > 0) {
+    // Hold-to-extend dash: only hold "w" up to dashHoldTarget frames.
     keys.add("d");
-    if (ducking || activeDashSteer === "down") keys.add("s");
-    else if (activeDashSteer === "up") keys.add("w");
+    if (dashFramesHeld < dashHoldTarget) keys.add("w");
+    dashFramesHeld++;
+    if (ducking) keys.add("s");
   } else if (onLadder && p.y > onLadder.y + 10) {
     keys.add("w");
   } else {
