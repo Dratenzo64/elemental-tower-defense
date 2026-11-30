@@ -533,17 +533,17 @@ function downHeld()  { return keys.has("s") || keys.has("arrowdown"); }
 // ============================================================
 const GRAVITY = 0.62;
 const MAX_FALL = 15;
-const JUMP_VEL = HARD?-11.6:-12.6;
+const JUMP_VEL = HARD?-12.2:-12.6;
 const MOVE_ACCEL = 0.85;
 const MOVE_MAX = 5.4;
 const MOVE_MAX_FLAT = 3.4;
-const GROUND_FRICTION = HARD?0.88:0.80;
+const GROUND_FRICTION = HARD?0.84:0.80;
 const AIR_FRICTION = 0.94;
 const CLIMB_SPEED = 3.1;
 const DASH_SPEED = 14.5;
 const DASH_TIME = 420;       // ms — just an initial "on" flag now; the dash itself has no time cap
                               // and keeps running for as long as jump is held (see the dash update)
-const GHOST_TIME = HARD?2200:3400;     // ms — brutally tight window, no dawdling through multi-wall gauntlets
+const GHOST_TIME = HARD?2900:3400;     // ms — brutally tight window, no dawdling through multi-wall gauntlets
 const BALL_R = 20;
 const LEDGE_ASSIST = 24;     // px — how far below a platform's top you can clip its side and still hop up onto it
 const FLAT_SCALE_Y = 0.42;
@@ -1028,9 +1028,8 @@ const LEVELS = [
       { x: 910, y: 140, w: 280, h: 30, oneWay: true },
     ],
     obstacles: [
-      { x: 80,  y: 492, w: 100, h: 40 },
       { x: 280, y: 374, w: 40,  h: 186 },
-      { x: 750, y: 154, w: 40,  h: 186 },
+      { x: 750, y: 240, w: 40,  h: 100 },
     ],
     ladders: [
       { x: 550, y: 340, w: 32, h: 220 },
@@ -1043,7 +1042,7 @@ const LEVELS = [
     ],
     exitArrows: [ { x: 1020, y: 110 }, { x: 1055, y: 110 }, { x: 1090, y: 110 } ],
     exit: { x: 1100, y: 40, w: 60, h: 100 },
-    hint: "Duck, ghost, climb, ghost, climb — the long way up.",
+    hint: "Ghost the wall, climb, hop (or ghost) the low wall, climb — the long way up.",
   },
   {
     name: "TWO TOWERS",
