@@ -791,6 +791,18 @@
   .icon-mon span { display: inline-block; font-size: 34px; font-weight: 900; background: linear-gradient(180deg,#fff,#ff9a4a 60%,#3aa8ff); -webkit-background-clip: text; background-clip: text; color: transparent; animation: monb 1.4s ease-in-out infinite; }
   .icon-mon .a2 { animation-delay: .15s; } .icon-mon .a3 { animation-delay: .3s; }
   @keyframes monb { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.12); } }
+  .icon-tth { position: relative; overflow: hidden; align-items: center; border-color: rgba(122,232,255,.5); background: linear-gradient(180deg, rgba(20,24,70,.9), rgba(120,30,20,.55)); }
+  .icon-tth span { display: inline-block; font-size: 34px; font-weight: 900; background: linear-gradient(180deg,#fff,#7ae8ff 60%,#ffb02a); -webkit-background-clip: text; background-clip: text; color: transparent; transform-origin: 50% -14px; animation: tthsw 1.6s ease-in-out infinite; }
+  .icon-tth .a2 { animation-delay: .12s; } .icon-tth .a3 { animation-delay: .24s; }
+  @keyframes tthsw { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+  .icon-knc { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,120,60,.55); background: linear-gradient(135deg, rgba(60,30,90,.9), rgba(190,70,40,.55)); }
+  .icon-knc span { display: inline-block; font-size: 34px; font-weight: 900; background: linear-gradient(180deg,#fff,#ffb02a 55%,#e8452a); -webkit-background-clip: text; background-clip: text; color: transparent; animation: kncp .9s ease-in-out infinite; }
+  .icon-knc .a2 { animation-delay: .1s; } .icon-knc .a3 { animation-delay: .2s; }
+  @keyframes kncp { 0%,100% { transform: translateX(0) scale(1); } 40% { transform: translateX(5px) scale(1.2); } 60% { transform: translateX(-2px) scale(.95); } }
+  .icon-vrn { position: relative; overflow: hidden; align-items: center; border-color: rgba(122,232,255,.55); background: radial-gradient(circle at 80% 50%, rgba(255,70,90,.35), rgba(5,6,26,.95) 60%); }
+  .icon-vrn span { display: inline-block; font-size: 32px; font-weight: 900; background: linear-gradient(180deg,#fff,#7ae8ff 60%,#4a7bff); -webkit-background-clip: text; background-clip: text; color: transparent; animation: vrnf 1.2s ease-in-out infinite; }
+  .icon-vrn .a2 { animation-delay: .12s; } .icon-vrn .a3 { animation-delay: .24s; }
+  @keyframes vrnf { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(4px); } }
   .icon-rng { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,200,60,.5); background: radial-gradient(circle at 50% 50%, rgba(120,60,200,.35), rgba(10,6,28,.8)); letter-spacing: 8px; }
   .icon-rng span { display: inline-block; position: relative; z-index: 1; font-size: 34px; background: linear-gradient(180deg,#fff6c8,#ffc83a 55%,#d8781a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #4a1a6a); animation: rng-pop 1.5s infinite ease-in-out; }
   .icon-rng .a2 { animation-delay: .15s; } .icon-rng .a3 { animation-delay: .3s; }
@@ -894,6 +906,25 @@
 <div id="hardbar" style="text-align:center;margin:8px 0"><button id="hardbtn" style="font:700 14px system-ui;padding:8px 16px;border-radius:999px;border:1px solid #556;background:#2a2f3a;color:#fff;cursor:pointer"></button><div style="font:12px system-ui;opacity:.7;margin-top:4px">Hard Mode applies to every game</div></div>
 <script>(function(){var b=document.getElementById("hardbtn");function on(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}}function upd(){b.textContent=on()?"\u2620 HARD MODE: ON":"\u2694 HARD MODE: OFF";b.style.background=on()?"#a01818":"#2a2f3a"}b.onclick=function(){try{localStorage.setItem("dratenzo-hard-v1",on()?"0":"1")}catch(e){}upd()};upd()})();</script>
 </header>
+
+<!-- Most recent update -->
+<div id="recent-upd" style="max-width:760px;margin:0 auto 22px;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,210,74,.45);background:linear-gradient(135deg,rgba(255,210,74,.10),rgba(120,80,255,.10));font-family:system-ui,sans-serif;color:#fff">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <b style="letter-spacing:2px;color:#ffd24a">&#9733; MOST RECENT UPDATE</b>
+    <span style="font-size:12px;opacity:.65">Dec 1, 2026</span>
+  </div>
+  <div style="font-weight:700;font-size:17px;margin:6px 0 4px">New games: VOID RUNNER <a href="voidrunner.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> KNUCKLE CITY <a href="knucklecity.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; TETHER <a href="tether.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; MONSTER MARCH <a href="monstermarch.html" style="font-size:13px;color:#7ae8ff;margin-left:6px">Play &#9654;</a></div>
+  <ul style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.6;opacity:.9">
+    <li>VOID RUNNER: a side-scrolling bullet-hell shooter with weapon upgrades, bombs and bosses.</li>
+    <li>KNUCKLE CITY: a street brawler with combos, parries, rolls, perks and a boss every 5 stages.</li>
+    <li>TETHER: a grappling-hook swing through a lava cavern, with the dark closing in behind you.</li>
+    <li>MONSTER MARCH: reverse tower defense where you are the monster.</li>
+    <li>&#9760; Hard Mode added to every game (toggle above or inside any game).</li>
+    <li>All games now work on mobile, with an Exit to Index tab in each.</li>
+    <li>Removed: PokeQuiz, Drazelect, Pixel Wars, Riftblade.</li>
+  </ul>
+</div>
+<!-- End Most recent update -->
 
 <div class="tabs" id="tabs">
   <button class="tab active" data-category="all">All Games</button>
@@ -1072,6 +1103,22 @@ PV["impulse.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#070a16");for(let x=0;x<PV_W;x+=40)
 PV["monstermarch.html"]=t=>{t%=5;R(0,0,PV_W,PV_H,"#121a14");for(let x=0;x<PV_W;x+=40)LN(x,0,x,PV_H,"rgba(255,255,255,.05)",1);const cols=["#ff7a2a","#3aa8ff","#a07840","#cfe8f0"];const tw=[[150,50,0],[240,150,1],[330,60,2],[420,140,3]];const px=40+t*80,py=100+Math.sin(t*3)*40;
 for(let i=0;i<4;i++){const [x,y,c]=tw[i];GL(cols[c],12);X.fillStyle=cols[c];X.beginPath();X.arc(x,y,18,0,6.283);X.fill();NG();const a=Math.atan2(py-y,px-x),d=((t*1.2+i*.3)%1)*160;X.fillStyle="#fff";X.beginPath();X.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,4,0,6.283);X.fill()}
 GL("#ff7a2a",14);X.fillStyle="#ff7a2a";X.beginPath();X.arc(px,py,15,0,6.283);X.fill();NG();X.fillStyle="#fff";X.beginPath();X.arc(px+6,py-4,3,0,6.283);X.arc(px+6,py+4,3,0,6.283);X.fill();LN(PV_W-20,10,PV_W-20,PV_H-10,"#ffe27a",3)};
+PV["tether.html"]=t=>{t%=4;R(0,0,PV_W,PV_H,"#0e1030");R(0,0,PV_W,8,"#1a1a2e");R(0,PV_H-24,PV_W,24,"#ff4a1a");const an=[[90,40],[230,40],[370,40],[510,40]];const k=Math.floor(t),f=t-k;let ax=an[Math.min(3,k)][0],ay=40;const ang=-1.0+f*2.0,L=90;const px=ax+Math.sin(ang)*L,py=ay+Math.cos(ang)*L;
+for(const [x,y] of an){GL("#7ae8ff",8);X.fillStyle="#7ae8ff";X.beginPath();X.arc(x,y,6,0,6.283);X.fill();NG()}
+X.fillStyle="#6a6a8a";X.beginPath();X.moveTo(300,8);X.lineTo(330,8);X.lineTo(315,70);X.fill();X.fillStyle="#7a4a3a";X.beginPath();X.moveTo(180,PV_H-24);X.lineTo(210,PV_H-24);X.lineTo(195,PV_H-90);X.fill();
+LN(ax,ay,px,py,"#cfe8ff",2);GL("#ffe27a",12);X.fillStyle="#ffd24a";X.beginPath();X.arc(px,py,10,0,6.283);X.fill();NG();const g=X.createLinearGradient(0,0,80,0);g.addColorStop(0,"#000");g.addColorStop(1,"rgba(0,0,0,0)");X.fillStyle=g;X.fillRect(0,0,80,PV_H)};
+PV["knucklecity.html"]=t=>{t%=2.4;R(0,0,PV_W,PV_H,"#3a2a4a");R(0,PV_H-70,PV_W,70,"#2a2a32");for(let i=0;i<8;i++)R(i*64+8,PV_H-110-(i*37%40),44,60+(i*37%40),"#1a1226");
+const hit=(t>.9&&t<1.4);const px=150+(t<.9?t*30:27),ex=300-(t>1.3?(t-1.3)*80:0);
+const body=(x,c,h,arm)=>{R(x-12,PV_H-60-h,24,h*.62,c);X.fillStyle="#e8c8a0";X.beginPath();X.arc(x,PV_H-64-h,9,0,6.283);X.fill();R(x-10,PV_H-60-h*.38,9,h*.38,"#333");R(x+1,PV_H-60-h*.38,9,h*.38,"#333");if(arm)R(x+8,PV_H-60-h*.8,arm,7,"#e8c8a0")};
+body(px,"#3a7ad8",58,hit?42:8);body(ex,"#c8553d",58,0);body(400,"#4a8a5a",70,0);
+if(hit){GL("#ffe27a",14);X.fillStyle="#ffe27a";X.beginPath();for(let k=0;k<8;k++){const a=k*.785,r=k%2?8:16;X.lineTo(px+56+Math.cos(a)*r,PV_H-100+Math.sin(a)*r)}X.fill();NG()}
+R(14,12,150,10,"#400");R(14,12,hit?96:110,10,"#3ad86a")};
+PV["voidrunner.html"]=t=>{t%=4;R(0,0,PV_W,PV_H,"#05061a");for(let i=0;i<40;i++){R(((i*97-t*60*(1+i%3*.5))%PV_W+PV_W)%PV_W,(i*53)%PV_H,2,2,"rgba(200,220,255,.5)")}
+const py=100+Math.sin(t*1.6)*50;for(let i=0;i<8;i++){const bx=((60+i*60+t*500)%420)+30;R(bx,py-2,12,4,"#bff4ff")}
+GL("#7ae8ff",12);X.fillStyle="#e8f4ff";X.beginPath();X.moveTo(70,py);X.lineTo(40,py-12);X.lineTo(48,py);X.lineTo(40,py+12);X.fill();NG();
+GL("#ff4a5a",16);X.fillStyle="#ff4a5a";X.beginPath();X.arc(400,100+Math.sin(t*.9)*50,36,0,6.283);X.fill();NG();
+for(let i=0;i<10;i++){const a=i*0.628+t*.8,d=((t*90+i*20)%260);X.fillStyle="#ffa03a";X.beginPath();X.arc(400-Math.cos(a)*d,100+Math.sin(t*.9)*50+Math.sin(a)*d*.6,4,0,6.283);X.fill()}
+R(140,8,200,6,"#300");R(140,8,140+Math.sin(t)*30,6,"#ff4a5a")};
 PV["ringslam.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#0c0a20");X.strokeStyle="rgba(150,120,255,.1)";for(let x=30;x<PV_W;x+=45)LN(x,10,x,PV_H-10,X.strokeStyle,1);for(let y=10;y<PV_H;y+=45)LN(20,y,PV_W-20,y,X.strokeStyle,1);GL("#ff8a1a",12);X.strokeStyle="#ffb02a";X.lineWidth=3;X.strokeRect(12,10,PV_W-24,PV_H-20);NG();
  const pts=[[110,150],[250,60],[390,150]];const pull=fr(t,0.2,1.6),fly=fr(t,1.6,3.6);let rx=110,ry=150;
  if(t>=1.6){const u=fly*2;if(u<1){rx=lp(110,250,u);ry=lp(150,50,u)}else{rx=lp(250,420,u-1);ry=lp(50,150,u-1)}}else{rx=110-pull*16;ry=150+pull*10}
@@ -1203,6 +1250,39 @@ const games = [
     available: true,
   },
   {
+    title: "TETHER",
+    icon: "TTH",
+    iconHtml: '<div class="game-icon icon-tth"><span class="a1">T</span><span class="a2">T</span><span class="a3">H</span></div>',
+    genre: "Action",
+    category: "action",
+    description: "Swing through a collapsing lava cavern on a grappling hook. Hold click to hook the nearest anchor, release to fling yourself forward, reel in for speed, and smash drones at full tilt. Outrun the creeping dark, dodge spikes, stay out of the lava.",
+    tags: ["Grapple Swing", "Momentum", "Endless", "Lava"],
+    url: "tether.html",
+    available: true,
+  },
+  {
+    title: "KNUCKLE CITY",
+    icon: "KNC",
+    iconHtml: '<div class="game-icon icon-knc"><span class="a1">K</span><span class="a2">N</span><span class="a3">C</span></div>',
+    genre: "Action",
+    category: "action",
+    description: "A street brawler. Thugs, knifers, bottle-throwers and bruisers swarm you from both sides. Chain punch combos, land heavy blows, block, time perfect parries and roll through danger. Pick a perk after every stage and survive THE CHIEF.",
+    tags: ["Brawler", "Combos", "Parry", "Perks", "Bosses"],
+    url: "knucklecity.html",
+    available: true,
+  },
+  {
+    title: "VOID RUNNER",
+    icon: "VRN",
+    iconHtml: '<div class="game-icon icon-vrn"><span class="a1">V</span><span class="a2">R</span><span class="a3">N</span></div>',
+    genre: "Action",
+    category: "action",
+    description: "A side-scrolling bullet-hell shooter. Weave through walls of bullets (slow down with Shift for a tiny hitbox), power up your guns, drop bombs, and take down a giant boss at the end of every stage. Upgrade your ship in the hangar with shared coins.",
+    tags: ["Shoot 'em up", "Bullet Hell", "Bosses", "Upgrades"],
+    url: "voidrunner.html",
+    available: true,
+  },
+  {
     title: "BounceOrb",
     icon: "BNC",
     iconHtml: '<div class="game-icon icon-bnc"><span class="b1">B</span><span class="n2">N</span><span class="c2">C</span></div>',
@@ -1328,7 +1408,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","knucklecity.html","voidrunner.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";
