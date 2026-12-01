@@ -116,7 +116,7 @@ function stageClear(){
 }
 function hurtP(d){
  if(P.inv>0||mode!=="play")return;
- P.hp-=d;P.inv=1;shake=.3;flash=.25;P.w=Math.max(1,P.w-1);
+ P.hp-=d;P.inv=1;shake=.3;flash=.25;
  floats.push({x:P.x,y:P.y-24,t:.8,s:"-"+Math.round(d),c:"#ff6a6a"});
  if(P.hp<=0)die();
 }

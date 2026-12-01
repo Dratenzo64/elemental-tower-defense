@@ -920,7 +920,6 @@
     <li>MONSTER MARCH: reverse tower defense where you are the monster.</li>
     <li>&#9760; Hard Mode added to every game (toggle above or inside any game).</li>
     <li>All games now work on mobile, with an Exit to Index tab in each.</li>
-    <li>Removed: PokeQuiz, Drazelect, Pixel Wars, Riftblade.</li>
   </ul>
 </div>
 <!-- End Most recent update -->
@@ -1106,12 +1105,6 @@ PV["tether.html"]=t=>{t%=4;R(0,0,PV_W,PV_H,"#0e1030");R(0,0,PV_W,8,"#1a1a2e");R(
 for(const [x,y] of an){GL("#7ae8ff",8);X.fillStyle="#7ae8ff";X.beginPath();X.arc(x,y,6,0,6.283);X.fill();NG()}
 X.fillStyle="#6a6a8a";X.beginPath();X.moveTo(300,8);X.lineTo(330,8);X.lineTo(315,70);X.fill();X.fillStyle="#7a4a3a";X.beginPath();X.moveTo(180,PV_H-24);X.lineTo(210,PV_H-24);X.lineTo(195,PV_H-90);X.fill();
 LN(ax,ay,px,py,"#cfe8ff",2);GL("#ffe27a",12);X.fillStyle="#ffd24a";X.beginPath();X.arc(px,py,10,0,6.283);X.fill();NG();const g=X.createLinearGradient(0,0,80,0);g.addColorStop(0,"#000");g.addColorStop(1,"rgba(0,0,0,0)");X.fillStyle=g;X.fillRect(0,0,80,PV_H)};
-PV["knucklecity.html"]=t=>{t%=2.4;R(0,0,PV_W,PV_H,"#3a2a4a");R(0,PV_H-70,PV_W,70,"#2a2a32");for(let i=0;i<8;i++)R(i*64+8,PV_H-110-(i*37%40),44,60+(i*37%40),"#1a1226");
-const hit=(t>.9&&t<1.4);const px=150+(t<.9?t*30:27),ex=300-(t>1.3?(t-1.3)*80:0);
-const body=(x,c,h,arm)=>{R(x-12,PV_H-60-h,24,h*.62,c);X.fillStyle="#e8c8a0";X.beginPath();X.arc(x,PV_H-64-h,9,0,6.283);X.fill();R(x-10,PV_H-60-h*.38,9,h*.38,"#333");R(x+1,PV_H-60-h*.38,9,h*.38,"#333");if(arm)R(x+8,PV_H-60-h*.8,arm,7,"#e8c8a0")};
-body(px,"#3a7ad8",58,hit?42:8);body(ex,"#c8553d",58,0);body(400,"#4a8a5a",70,0);
-if(hit){GL("#ffe27a",14);X.fillStyle="#ffe27a";X.beginPath();for(let k=0;k<8;k++){const a=k*.785,r=k%2?8:16;X.lineTo(px+56+Math.cos(a)*r,PV_H-100+Math.sin(a)*r)}X.fill();NG()}
-R(14,12,150,10,"#400");R(14,12,hit?96:110,10,"#3ad86a")};
 PV["voidrunner.html"]=t=>{t%=4;R(0,0,PV_W,PV_H,"#05061a");for(let i=0;i<40;i++){R(((i*97-t*60*(1+i%3*.5))%PV_W+PV_W)%PV_W,(i*53)%PV_H,2,2,"rgba(200,220,255,.5)")}
 const py=100+Math.sin(t*1.6)*50;for(let i=0;i<8;i++){const bx=((60+i*60+t*500)%420)+30;R(bx,py-2,12,4,"#bff4ff")}
 GL("#7ae8ff",12);X.fillStyle="#e8f4ff";X.beginPath();X.moveTo(70,py);X.lineTo(40,py-12);X.lineTo(48,py);X.lineTo(40,py+12);X.fill();NG();
@@ -1259,17 +1252,7 @@ const games = [
     url: "tether.html",
     available: true,
   },
-  {
-    title: "KNUCKLE CITY",
-    icon: "KNC",
-    iconHtml: '<div class="game-icon icon-knc"><span class="a1">K</span><span class="a2">N</span><span class="a3">C</span></div>',
-    genre: "Action",
-    category: "action",
-    description: "A street brawler. Thugs, knifers, bottle-throwers and bruisers swarm you from both sides. Chain punch combos, land heavy blows, block, time perfect parries and roll through danger. Pick a perk after every stage and survive THE CHIEF.",
-    tags: ["Brawler", "Combos", "Parry", "Perks", "Bosses"],
-    url: "knucklecity.html",
-    available: true,
-  },
+
   {
     title: "VOID RUNNER",
     icon: "VRN",
@@ -1407,7 +1390,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","knucklecity.html","voidrunner.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","voidrunner.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";
