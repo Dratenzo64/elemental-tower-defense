@@ -135,12 +135,12 @@ function hitE(e,d){
  if(e.hp<=0)killE(e)
 }
 function shoot(){
- const dm=1*(1+.1*ul("pow")),w=P.w;
+ const ex=Math.max(0,P.w-5),dm=(1+.1*ul("pow"))*(1+.12*ex),w=P.w;
  const add=(dy,ang,v)=>pb.push({x:P.x+16,y:P.y+dy,vx:Math.cos(ang)*(v||760),vy:Math.sin(ang)*(v||760),d:dm,r:3});
  if(w===1)add(0,0);else if(w===2){add(-7,0);add(7,0)}
  else if(w===3){add(0,0);add(-8,-.08);add(8,.08)}
  else if(w===4){add(-6,0);add(6,0);add(-10,-.14);add(10,.14)}
- else{add(-6,0);add(6,0);add(-10,-.14);add(10,.14);pb.push({x:P.x,y:P.y,vx:300,vy:rnd(-200,200),d:dm*2,r:4,hm:true})}
+ else{add(-6,0);add(6,0);add(-10,-.14);add(10,.14);for(let i=0;i<1+Math.floor(ex/2);i++)pb.push({x:P.x,y:P.y,vx:300,vy:rnd(-200,200),d:dm*2,r:4,hm:true});for(let i=1;i<=Math.min(6,Math.floor((ex+1)/2));i++){add(-12-i*3,-.14-i*.1);add(12+i*3,.14+i*.1)}}
 }
 function update(dt){
  if(mode!=="play"&&mode!=="dead")return;
@@ -196,7 +196,7 @@ function update(dt){
   if(p.t>14||p.x<-20){pk.splice(i,1);continue}
   if(mode==="play"&&hyp(p.x-P.x,p.y-P.y)<24){
    if(p.k==="c"){Wallet.add(1);runCoins++;score+=5}
-   else if(p.k==="p"){if(P.w<5){P.w++;floats.push({x:P.x,y:P.y-24,t:.8,s:"WEAPON UP",c:"#ffe27a"})}else{score+=500;floats.push({x:P.x,y:P.y-24,t:.8,s:"+500",c:"#ffe27a"})}}
+   else if(p.k==="p"){P.w++;score+=100;floats.push({x:P.x,y:P.y-24,t:.8,s:"WEAPON UP",c:"#ffe27a"})}
    else if(p.k==="b"){P.bombs=Math.min(5,P.bombs+1);floats.push({x:P.x,y:P.y-24,t:.8,s:"+BOMB",c:"#7ae8ff"})}
    else if(p.k==="h"){P.hp=Math.min(P.max,P.hp+P.max*.25);floats.push({x:P.x,y:P.y-24,t:.8,s:"+SHIELD",c:"#6aff9a"})}
    pk.splice(i,1)}}
@@ -232,7 +232,7 @@ function draw(){
  if(P&&mode!=="title"){
   ctx.fillStyle="#000a";ctx.fillRect(0,0,W,30);ctx.textAlign="left";ctx.font="bold 14px system-ui";
   ctx.fillStyle="#fff";ctx.fillText("STAGE "+stage+(HARD?" ☠":""),10,20);ctx.fillStyle="#123";ctx.fillRect(100,8,200,14);ctx.fillStyle="#4ad8ff";ctx.fillRect(100,8,200*Math.max(0,P.hp/P.max),14);ctx.fillStyle="#fff";ctx.font="11px system-ui";ctx.fillText("SHIELD",106,19);
-  ctx.font="bold 14px system-ui";ctx.fillStyle="#7ae8ff";ctx.fillText("BOMBS "+"●".repeat(P.bombs),320,20);ctx.fillStyle="#ffa03a";ctx.fillText("WEAPON "+P.w+(P.w>=5?" MAX":""),460,20);ctx.fillStyle="#ffe27a";ctx.fillText("SCORE "+score.toLocaleString(),600,20);ctx.fillStyle="#ffd24a";ctx.fillText("🪙 "+runCoins,780,20);
+  ctx.font="bold 14px system-ui";ctx.fillStyle="#7ae8ff";ctx.fillText("BOMBS "+"●".repeat(P.bombs),320,20);ctx.fillStyle="#ffa03a";ctx.fillText("WEAPON "+P.w,460,20);ctx.fillStyle="#ffe27a";ctx.fillText("SCORE "+score.toLocaleString(),600,20);ctx.fillStyle="#ffd24a";ctx.fillText("🪙 "+runCoins,780,20);
   if(bossRef&&!bossRef.dead){ctx.fillStyle="#300";ctx.fillRect(W/2-200,38,400,10);ctx.fillStyle="#ff4a5a";ctx.fillRect(W/2-200,38,400*Math.max(0,bossRef.hp/bossRef.max),10)}
   if(banner>0){ctx.globalAlpha=Math.min(1,banner);ctx.fillStyle=bannerTxt==="WARNING"?"#ff5a5a":"#ffe27a";ctx.font="bold 56px system-ui";ctx.textAlign="center";ctx.fillText(bannerTxt,W/2,H/2-60);ctx.globalAlpha=1}
  }
