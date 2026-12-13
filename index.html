@@ -807,6 +807,10 @@
   .icon-lft span { display: inline-block; font-size: 32px; font-weight: 900; background: linear-gradient(180deg,#fff,#ffd24a 55%,#ff6a2a); -webkit-background-clip: text; background-clip: text; color: transparent; animation: lftu 1.3s ease-in-out infinite; }
   .icon-lft .a2 { animation-delay: .12s; } .icon-lft .a3 { animation-delay: .24s; }
   @keyframes lftu { 0%,100% { transform: translateY(2px); } 50% { transform: translateY(-6px); } }
+  .icon-rdl { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,60,70,.6); background: linear-gradient(180deg, rgba(20,20,50,.95) 55%, rgba(50,50,60,.95) 55%); }
+  .icon-rdl span { display: inline-block; font-size: 32px; font-weight: 900; font-style: italic; background: linear-gradient(180deg,#fff,#ff5a5a 60%,#c81a2a); -webkit-background-clip: text; background-clip: text; color: transparent; animation: rdls .9s ease-in-out infinite; }
+  .icon-rdl .a2 { animation-delay: .1s; } .icon-rdl .a3 { animation-delay: .2s; }
+  @keyframes rdls { 0%,100% { transform: skewX(-8deg) translateX(-2px); } 50% { transform: skewX(-8deg) translateX(4px); } }
   .icon-rng { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,200,60,.5); background: radial-gradient(circle at 50% 50%, rgba(120,60,200,.35), rgba(10,6,28,.8)); letter-spacing: 8px; }
   .icon-rng span { display: inline-block; position: relative; z-index: 1; font-size: 34px; background: linear-gradient(180deg,#fff6c8,#ffc83a 55%,#d8781a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #4a1a6a); animation: rng-pop 1.5s infinite ease-in-out; }
   .icon-rng .a2 { animation-delay: .15s; } .icon-rng .a3 { animation-delay: .3s; }
@@ -915,10 +919,11 @@
 <div id="recent-upd" style="max-width:760px;margin:0 auto 22px;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,210,74,.45);background:linear-gradient(135deg,rgba(255,210,74,.10),rgba(120,80,255,.10));font-family:system-ui,sans-serif;color:#fff">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <b style="letter-spacing:2px;color:#ffd24a">&#9733; MOST RECENT UPDATE</b>
-    <span style="font-size:12px;opacity:.65">Dec 12, 2026, 8:44 PM EST</span>
+    <span style="font-size:12px;opacity:.65">Dec 13, 2026, 6:24 PM EST</span>
   </div>
-  <div style="font-weight:700;font-size:17px;margin:6px 0 4px">New games: LIFTOFF <a href="liftoff.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> VOID RUNNER <a href="voidrunner.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; TETHER <a href="tether.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; MONSTER MARCH <a href="monstermarch.html" style="font-size:13px;color:#7ae8ff;margin-left:6px">Play &#9654;</a></div>
+  <div style="font-weight:700;font-size:17px;margin:6px 0 4px">New games: REDLINE <a href="redline.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> LIFTOFF <a href="liftoff.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> VOID RUNNER <a href="voidrunner.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; TETHER <a href="tether.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; MONSTER MARCH <a href="monstermarch.html" style="font-size:13px;color:#7ae8ff;margin-left:6px">Play &#9654;</a></div>
   <ul style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.6;opacity:.9">
+    <li>REDLINE: pseudo-3D arcade racing against five rivals on four tracks, with nitro and car upgrades.</li>
     <li>LIFTOFF: design rockets from real parts and fly them in 3D from Earth to orbit, the Moon, Mars and Jupiter.</li>
     <li>VOID RUNNER: a side-scrolling bullet-hell shooter with weapon upgrades, bombs and bosses.</li>
     <li>TETHER: a grappling-hook swing through a lava cavern, with the dark closing in behind you.</li>
@@ -1122,6 +1127,9 @@ const ry=PV_H-70-f*f*110,rx=PV_W/2-120+f*160;X.save();X.translate(rx,ry);X.rotat
 const fl=12+Math.random()*10;X.fillStyle="#ff9a2a";X.beginPath();X.moveTo(-5,14);X.lineTo(0,14+fl+8);X.lineTo(5,14);X.fill();X.fillStyle="#fff2a8";X.beginPath();X.moveTo(-2.5,14);X.lineTo(0,14+fl*.6);X.lineTo(2.5,14);X.fill();
 X.fillStyle="#e8eef5";X.fillRect(-7,-16,14,30);X.fillStyle="#d83a4a";X.beginPath();X.moveTo(-7,-16);X.lineTo(0,-32);X.lineTo(7,-16);X.fill();X.fillStyle="#FFD400";X.beginPath();X.arc(0,-6,3.5,0,6.283);X.fill();X.fillStyle="#b82a3a";X.fillRect(-12,6,5,9);X.fillRect(7,6,5,9);X.restore();
 X.strokeStyle="rgba(122,232,255,.5)";X.lineWidth=1.5;X.beginPath();X.ellipse(PV_W-120,60,50,26,.4,0,6.283);X.stroke()};
+PV["redline.html"]=t=>{t%=4;const g=X.createLinearGradient(0,0,0,PV_H*.55);g.addColorStop(0,"#5aa8f0");g.addColorStop(1,"#cfe8ff");X.fillStyle=g;X.fillRect(0,0,PV_W,PV_H);X.fillStyle="rgba(60,110,90,.8)";X.beginPath();X.moveTo(0,PV_H*.55);for(let x=0;x<=PV_W;x+=20)X.lineTo(x,PV_H*.55-14-14*Math.sin(x*.02+t*.5));X.lineTo(PV_W,PV_H*.55);X.fill();
+const hy=PV_H*.55,sh=t*1.2;for(let i=0;i<14;i++){const z0=i/14,z1=(i+1)/14,y0=hy+(PV_H-hy)*z0*z0,y1=hy+(PV_H-hy)*z1*z1,band=(Math.floor(i+sh*14)%2);X.fillStyle=band?"#10aa10":"#009a00";X.fillRect(0,y0,PV_W,y1-y0+1);const sw=PV_W*.04+PV_W*.55*z0*z0,sw1=PV_W*.04+PV_W*.55*z1*z1,cxx=PV_W/2+Math.sin(t*1.5)*40*(1-z0);X.fillStyle=band?"#6b6b6b":"#696969";X.beginPath();X.moveTo(cxx-sw,y0);X.lineTo(cxx+sw,y0);X.lineTo(cxx+sw1,y1+1);X.lineTo(cxx-sw1,y1+1);X.fill();X.fillStyle=band?"#555":"#bbb";X.fillRect(cxx-sw-sw*.12,y0,sw*.12,y1-y0+1);X.fillRect(cxx+sw,y0,sw*.12,y1-y0+1)}
+const cx=PV_W/2+Math.sin(t*1.5)*10;X.fillStyle="rgba(0,0,0,.35)";X.beginPath();X.ellipse(cx,PV_H-14,50,8,0,0,6.283);X.fill();X.fillStyle="#ff2a3a";X.beginPath();X.moveTo(cx-48,PV_H-18);X.lineTo(cx-44,PV_H-46);X.lineTo(cx-28,PV_H-54);X.lineTo(cx+28,PV_H-54);X.lineTo(cx+44,PV_H-46);X.lineTo(cx+48,PV_H-18);X.fill();X.fillStyle="#1a2438";X.beginPath();X.moveTo(cx-28,PV_H-46);X.lineTo(cx-20,PV_H-72);X.lineTo(cx+20,PV_H-72);X.lineTo(cx+28,PV_H-46);X.fill()};
 PV["ringslam.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#0c0a20");X.strokeStyle="rgba(150,120,255,.1)";for(let x=30;x<PV_W;x+=45)LN(x,10,x,PV_H-10,X.strokeStyle,1);for(let y=10;y<PV_H;y+=45)LN(20,y,PV_W-20,y,X.strokeStyle,1);GL("#ff8a1a",12);X.strokeStyle="#ffb02a";X.lineWidth=3;X.strokeRect(12,10,PV_W-24,PV_H-20);NG();
  const pts=[[110,150],[250,60],[390,150]];const pull=fr(t,0.2,1.6),fly=fr(t,1.6,3.6);let rx=110,ry=150;
  if(t>=1.6){const u=fly*2;if(u<1){rx=lp(110,250,u);ry=lp(150,50,u)}else{rx=lp(250,420,u-1);ry=lp(50,150,u-1)}}else{rx=110-pull*16;ry=150+pull*10}
@@ -1287,6 +1295,17 @@ const games = [
     available: true,
   },
   {
+    title: "REDLINE",
+    icon: "RDL",
+    iconHtml: '<div class="game-icon icon-rdl"><span class="a1">R</span><span class="a2">D</span><span class="a3">L</span></div>',
+    genre: "Racing",
+    category: "action",
+    description: "Pseudo-3D arcade racing. Take on five rivals over three laps across four tracks, from coastal highways to a neon night circuit and an icy mountain pass. Hit nitro, dodge traffic and trees, win prize coins and upgrade your car.",
+    tags: ["Racing", "Nitro", "4 Tracks", "Upgrades"],
+    url: "redline.html",
+    available: true,
+  },
+  {
     title: "BounceOrb",
     icon: "BNC",
     iconHtml: '<div class="game-icon icon-bnc"><span class="b1">B</span><span class="n2">N</span><span class="c2">C</span></div>',
@@ -1412,7 +1431,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","voidrunner.html","liftoff.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","voidrunner.html","liftoff.html","redline.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";
