@@ -803,6 +803,10 @@
   .icon-vrn span { display: inline-block; font-size: 32px; font-weight: 900; background: linear-gradient(180deg,#fff,#7ae8ff 60%,#4a7bff); -webkit-background-clip: text; background-clip: text; color: transparent; animation: vrnf 1.2s ease-in-out infinite; }
   .icon-vrn .a2 { animation-delay: .12s; } .icon-vrn .a3 { animation-delay: .24s; }
   @keyframes vrnf { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(4px); } }
+  .icon-lft { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,180,70,.55); background: linear-gradient(180deg, rgba(10,14,50,.95), rgba(60,30,80,.8)); }
+  .icon-lft span { display: inline-block; font-size: 32px; font-weight: 900; background: linear-gradient(180deg,#fff,#ffd24a 55%,#ff6a2a); -webkit-background-clip: text; background-clip: text; color: transparent; animation: lftu 1.3s ease-in-out infinite; }
+  .icon-lft .a2 { animation-delay: .12s; } .icon-lft .a3 { animation-delay: .24s; }
+  @keyframes lftu { 0%,100% { transform: translateY(2px); } 50% { transform: translateY(-6px); } }
   .icon-rng { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,200,60,.5); background: radial-gradient(circle at 50% 50%, rgba(120,60,200,.35), rgba(10,6,28,.8)); letter-spacing: 8px; }
   .icon-rng span { display: inline-block; position: relative; z-index: 1; font-size: 34px; background: linear-gradient(180deg,#fff6c8,#ffc83a 55%,#d8781a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #4a1a6a); animation: rng-pop 1.5s infinite ease-in-out; }
   .icon-rng .a2 { animation-delay: .15s; } .icon-rng .a3 { animation-delay: .3s; }
@@ -911,10 +915,11 @@
 <div id="recent-upd" style="max-width:760px;margin:0 auto 22px;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,210,74,.45);background:linear-gradient(135deg,rgba(255,210,74,.10),rgba(120,80,255,.10));font-family:system-ui,sans-serif;color:#fff">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <b style="letter-spacing:2px;color:#ffd24a">&#9733; MOST RECENT UPDATE</b>
-    <span style="font-size:12px;opacity:.65">Dec 1, 2026, 4:26 PM EST</span>
+    <span style="font-size:12px;opacity:.65">Dec 12, 2026, 8:44 PM EST</span>
   </div>
-  <div style="font-weight:700;font-size:17px;margin:6px 0 4px">New games: VOID RUNNER <a href="voidrunner.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; TETHER <a href="tether.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; MONSTER MARCH <a href="monstermarch.html" style="font-size:13px;color:#7ae8ff;margin-left:6px">Play &#9654;</a></div>
+  <div style="font-weight:700;font-size:17px;margin:6px 0 4px">New games: LIFTOFF <a href="liftoff.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> VOID RUNNER <a href="voidrunner.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; TETHER <a href="tether.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; MONSTER MARCH <a href="monstermarch.html" style="font-size:13px;color:#7ae8ff;margin-left:6px">Play &#9654;</a></div>
   <ul style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.6;opacity:.9">
+    <li>LIFTOFF: design rockets from real parts and fly them in 3D from Earth to orbit, the Moon, Mars and Jupiter.</li>
     <li>VOID RUNNER: a side-scrolling bullet-hell shooter with weapon upgrades, bombs and bosses.</li>
     <li>TETHER: a grappling-hook swing through a lava cavern, with the dark closing in behind you.</li>
     <li>MONSTER MARCH: reverse tower defense where you are the monster.</li>
@@ -1111,6 +1116,12 @@ GL("#7ae8ff",12);X.fillStyle="#e8f4ff";X.beginPath();X.moveTo(70,py);X.lineTo(40
 GL("#ff4a5a",16);X.fillStyle="#ff4a5a";X.beginPath();X.arc(400,100+Math.sin(t*.9)*50,36,0,6.283);X.fill();NG();
 for(let i=0;i<10;i++){const a=i*0.628+t*.8,d=((t*90+i*20)%260);X.fillStyle="#ffa03a";X.beginPath();X.arc(400-Math.cos(a)*d,100+Math.sin(t*.9)*50+Math.sin(a)*d*.6,4,0,6.283);X.fill()}
 R(140,8,200,6,"#300");R(140,8,140+Math.sin(t)*30,6,"#ff4a5a")};
+PV["liftoff.html"]=t=>{t%=5;R(0,0,PV_W,PV_H,"#05081a");for(let i=0;i<50;i++)R((i*97)%PV_W,(i*53)%PV_H,2,2,"rgba(255,255,255,.55)");
+const f=Math.min(1,t/4),ey=PV_H-30+f*160;GL("#3a8ae0",14);X.fillStyle="#1c4f9a";X.beginPath();X.arc(PV_W/2,ey+PV_W*.9,PV_W*.95,0,6.283);X.fill();NG();
+const ry=PV_H-70-f*f*110,rx=PV_W/2-120+f*160;X.save();X.translate(rx,ry);X.rotate(f*1.1);
+const fl=12+Math.random()*10;X.fillStyle="#ff9a2a";X.beginPath();X.moveTo(-5,14);X.lineTo(0,14+fl+8);X.lineTo(5,14);X.fill();X.fillStyle="#fff2a8";X.beginPath();X.moveTo(-2.5,14);X.lineTo(0,14+fl*.6);X.lineTo(2.5,14);X.fill();
+X.fillStyle="#e8eef5";X.fillRect(-7,-16,14,30);X.fillStyle="#d83a4a";X.beginPath();X.moveTo(-7,-16);X.lineTo(0,-32);X.lineTo(7,-16);X.fill();X.fillStyle="#FFD400";X.beginPath();X.arc(0,-6,3.5,0,6.283);X.fill();X.fillStyle="#b82a3a";X.fillRect(-12,6,5,9);X.fillRect(7,6,5,9);X.restore();
+X.strokeStyle="rgba(122,232,255,.5)";X.lineWidth=1.5;X.beginPath();X.ellipse(PV_W-120,60,50,26,.4,0,6.283);X.stroke()};
 PV["ringslam.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#0c0a20");X.strokeStyle="rgba(150,120,255,.1)";for(let x=30;x<PV_W;x+=45)LN(x,10,x,PV_H-10,X.strokeStyle,1);for(let y=10;y<PV_H;y+=45)LN(20,y,PV_W-20,y,X.strokeStyle,1);GL("#ff8a1a",12);X.strokeStyle="#ffb02a";X.lineWidth=3;X.strokeRect(12,10,PV_W-24,PV_H-20);NG();
  const pts=[[110,150],[250,60],[390,150]];const pull=fr(t,0.2,1.6),fly=fr(t,1.6,3.6);let rx=110,ry=150;
  if(t>=1.6){const u=fly*2;if(u<1){rx=lp(110,250,u);ry=lp(150,50,u)}else{rx=lp(250,420,u-1);ry=lp(50,150,u-1)}}else{rx=110-pull*16;ry=150+pull*10}
@@ -1265,6 +1276,17 @@ const games = [
     available: true,
   },
   {
+    title: "LIFTOFF",
+    icon: "LFT",
+    iconHtml: '<div class="game-icon icon-lft"><span class="a1">L</span><span class="a2">F</span><span class="a3">T</span></div>',
+    genre: "Simulation",
+    category: "action",
+    description: "Design real rockets from engines, fuel tanks and boosters, then fly them from Earth in 3D with limited fuel and thrust. Complete missions to orbit, the Moon, Mars and Jupiter, earn money, and buy better parts and upgrades.",
+    tags: ["3D", "Rocket Designer", "Orbital Missions", "Upgrades"],
+    url: "liftoff.html",
+    available: true,
+  },
+  {
     title: "BounceOrb",
     icon: "BNC",
     iconHtml: '<div class="game-icon icon-bnc"><span class="b1">B</span><span class="n2">N</span><span class="c2">C</span></div>',
@@ -1390,7 +1412,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","voidrunner.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","voidrunner.html","liftoff.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";

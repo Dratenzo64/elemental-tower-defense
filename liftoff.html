@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en"><head><!-- Hard mode --><script>window.HARD=(function(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}})();</script><!-- End Hard mode --><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LIFTOFF</title>
+<style>
+  html,body{margin:0;height:100%;background:#02030a;color:#f0eaff;font-family:system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:min(100vw,177vh);aspect-ratio:16/9}
+  canvas{width:100%;height:100%;display:block;background:#05081a;cursor:crosshair;touch-action:none}
+  #ui{position:absolute;inset:0;display:none;background:rgba(6,4,16,.9);overflow:auto}
+  #ui.on{display:flex}
+  .panel{width:min(720px,94%);padding:14px;text-align:center;box-sizing:border-box;margin:auto}
+  h1{font-size:54px;margin:0 0 6px;letter-spacing:7px;color:#ffd24a;text-shadow:0 0 22px #ff9a2a,0 0 4px #fff}
+  h2{margin:0 0 8px;color:#7ae8ff}
+  .muted{color:#a8a0c8;font-size:13px;line-height:1.5}
+  button{font:inherit;font-weight:700;color:#fff;background:#6a3ae0;border:0;border-radius:8px;padding:9px 20px;margin:4px;cursor:pointer;font-size:16px}
+  button.big{font-size:20px;padding:12px 34px;background:#e0702a}
+  .cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+  .card{width:200px;background:#1a1240;border:2px solid #5a3aa8;border-radius:10px;padding:12px;cursor:pointer;text-align:center;color:#fff}
+  .card:hover{border-color:#ffe27a;background:#2a1a60}
+  .card b{display:block;font-size:17px;color:#ffe27a;margin-bottom:6px} .card span{font-size:13px;color:#c8c0ee}
+.card{cursor:pointer;border:2px solid #555;border-radius:10px;padding:8px 10px;width:150px;text-align:left;background:rgba(255,255,255,.05)}.card.sel{background:rgba(255,255,255,.18)}.up{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08)}button:disabled{opacity:.4;cursor:default}h1{font-size:44px!important}.panel.wide{width:min(900px,96%);margin:0 auto}.stg{text-align:left;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.08)}select{background:#1a2040;color:#fff;border:1px solid #556;border-radius:6px;padding:4px 6px;font:inherit;font-size:13px;max-width:210px}button.sm{font-size:12px;padding:4px 10px;background:#3a4070}.stats{margin:10px 0;padding:10px;border-radius:8px;background:rgba(255,255,255,.07);text-align:left;font-size:14px}.warn{color:#ff8a6a;font-size:12px}.card.lock{opacity:.4;cursor:default}.card{cursor:pointer;border:2px solid #556;border-radius:10px;padding:8px 10px;width:260px;text-align:left;background:rgba(255,255,255,.05)}.card.sel{border-color:#ffd24a;background:rgba(255,210,74,.12)}.card b,.card span{display:block}.card .rw{color:#ffd24a;font-size:12px;margin-top:3px}.up{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}button:disabled{opacity:.4;cursor:default}h1{font-size:44px!important}</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><canvas id="c" width="960" height="540"></canvas><div id="ui"></div></div></div>
+<script>
+/* ===== Dratenzo wallet: ONE coin balance shared by every game (same-origin localStorage) ===== */
+const Wallet = (() => {
+  const KEY = "dratenzo-wallet-v1";
+  let mem = { coins: 0, m: {} }, loaded = false, pill = null, pop = null, popT = 0;
+  const read = () => { if (loaded) return mem; loaded = true; try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && typeof d.coins === "number") mem = { coins: d.coins, m: d.m || {} }; } } catch (e) {} return mem; };
+  const write = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+  const css = "position:fixed;left:8px;bottom:8px;z-index:2147483000;background:rgba(15,20,35,.82);color:#ffd54a;border:1px solid rgba(255,213,74,.5);border-radius:999px;padding:4px 12px;font:700 14px system-ui,sans-serif;pointer-events:none;box-shadow:0 0 10px rgba(255,213,74,.25)";
+  function mount() {
+    if (pill || !document.body) return;
+    pill = document.createElement("div"); pill.id = "wallet-pill"; pill.style.cssText = css;
+    pop = document.createElement("div"); pop.style.cssText = css.replace("bottom:8px", "bottom:44px") + ";opacity:0;transition:opacity .3s;color:#9affb0;border-color:rgba(154,255,176,.5)";
+    document.body.appendChild(pill); document.body.appendChild(pop); api.refresh();
+  }
+  const api = {
+    get() { return Math.floor(read().coins); },
+    set(n) { read(); mem.coins = Math.max(0, Math.floor(n) || 0); write(); api.refresh(); },
+    add(n) { api.set(api.get() + n); },
+    earn(n, why) { n = Math.floor(n); if (!(n > 0)) return; api.add(n); api.pop("+" + n + " 🪙" + (why ? " " + why : "")); },
+    floor(n) { if (api.get() < n) api.set(n); },
+    migrate(game, legacy) { read(); if (mem.m[game]) return; mem.m[game] = 1; mem.coins += Math.max(0, Math.floor(legacy) || 0); write(); },
+    bind(obj, prop, game) { api.migrate(game, obj[prop]); Object.defineProperty(obj, prop, { get: () => api.get(), set: v => api.set(v), enumerable: true, configurable: true }); api.refresh(); },
+    refresh() { if (pill) pill.textContent = "🪙 " + api.get(); },
+    pop(t) { if (!pop) return; pop.textContent = t; pop.style.opacity = 1; clearTimeout(popT); popT = setTimeout(() => { pop.style.opacity = 0; }, 1400); },
+  };
+  window.addEventListener("storage", e => { if (e.key === KEY) { loaded = false; api.refresh(); } });
+  if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+  return api;
+})();
+/* ===== end wallet ===== */
+
+const W=960,H=540,SAVE_KEY="liftoff-save-v1";
+const cv=document.getElementById("c"),ctx=cv.getContext("2d"),ui=document.getElementById("ui");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a);
+let PEND=65000,PEXP=.5;const G0=9.80665,MU=3.986004418e14,RE=6.371e6,MOON_D=3.844e8;
+const fmt=(n,d=0)=>n.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
+const $m=n=>"$"+(n>=1e6?fmt(n/1e6,2)+"M":n>=1e3?fmt(n/1e3,0)+"k":fmt(n));
+const kmf=m=>Math.abs(m)>=1e5?fmt(m/1e3,0)+" km":Math.abs(m)>=1e4?fmt(m/1e3,1)+" km":fmt(m)+" m";
+const ENG={
+ pf:{n:"Pressure-Fed Kerolox",d:"Simple starter engine.",fv:130e3,fs:120e3,iv:285,is:250,m:250,c:12e3,u:0},
+ gg:{n:"Gas-Generator Kerolox",d:"Workhorse first-stage engine.",fv:930e3,fs:845e3,iv:311,is:282,m:470,c:30e3,u:40e3},
+ ex:{n:"Hydrolox Expander (upper stage)",d:"Efficient vacuum engine, low thrust.",fv:110e3,fs:30e3,iv:450,is:200,m:300,c:40e3,u:70e3},
+ sc:{n:"Staged-Combustion Methalox",d:"High-pressure, high-thrust engine.",fv:2450e3,fs:2200e3,iv:360,is:330,m:1600,c:150e3,u:250e3},
+ hl:{n:"Hydrolox Heavy Staged",d:"Huge, efficient, expensive.",fv:2280e3,fs:1860e3,iv:452,is:366,m:3500,c:380e3,u:700e3},
+ nt:{n:"Nuclear Thermal Rocket",d:"Vacuum engine with huge Isp.",fv:330e3,fs:200e3,iv:900,is:600,m:2500,c:600e3,u:2000e3}
+};
+const TANK={
+ S:{n:"Small tank",fuel:4000,dry:350,h:6,r:.9,c:5e3,u:0},
+ M:{n:"Medium tank",fuel:22000,dry:1800,h:11,r:1.6,c:25e3,u:0},
+ L:{n:"Large tank",fuel:110000,dry:8000,h:24,r:2.6,c:70e3,u:60e3},
+ XL:{n:"Extra-large tank",fuel:320000,dry:20000,h:38,r:3.6,c:200e3,u:300e3}
+};
+const SRB={fuel:60000,dry:6000,fv:1200e3,fs:1100e3,iv:268,is:245,c:60e3,u:150e3,h:20,r:1.1};
+const UPGR={
+ alloy:{n:"Lightweight Alloys",d:"-10% dry mass on every stage.",u:120e3},
+ pump:{n:"Turbopump Upgrade",d:"+8% engine thrust.",u:150e3},
+ nozzle:{n:"Efficient Nozzles",d:"+4% engine Isp.",u:200e3},
+ fairing:{n:"Aerodynamic Fairing",d:"-35% drag.",u:80e3},
+ reuse:{n:"Reusable Booster Kit (legs + grid fins)",d:"Refunds 50% of stage-1 hardware cost after a successful mission.",u:400e3}
+};
+const MISSIONS=[
+ {id:"karman",n:"Kármán Line Hop",d:"Reach 100 km altitude.",pay:400,rew:150e3},
+ {id:"leo",n:"Low Earth Orbit",d:"Put a satellite in orbit (perigee ≥ 160 km).",pay:3000,rew:700e3},
+ {id:"gto",n:"Geostationary Transfer",d:"Apoapsis ≥ 35,786 km with perigee ≥ 160 km.",pay:3500,rew:1400e3},
+ {id:"moon",n:"Moon Mission",d:"Trans-lunar injection: apoapsis ≥ 384,400 km, perigee ≥ 160 km.",pay:3000,rew:3800e3},
+ {id:"mars",n:"Mars Transfer",d:"Leave Earth with at least 2.9 km/s excess speed (v∞).",pay:3500,rew:9e6},
+ {id:"jupiter",n:"Jupiter Probe",d:"Leave Earth with at least 8.8 km/s excess speed (v∞).",pay:3000,rew:30e6}
+];
+const defaultSave=()=>({money:500e3,un:{eng:{pf:1},tank:{S:1,M:1},srb:0,up:{}},done:{},launches:0,design:{stages:[{eng:"pf",n:1,tank:"S"}],srb:0},sel:0,max:0});
+let S=defaultSave();
+try{const r=JSON.parse(localStorage.getItem(SAVE_KEY));if(r)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
+const eng=k=>{const e=ENG[k],th=S.un.up.pump?1.08:1,is=S.un.up.nozzle?1.04:1;return{fv:e.fv*th,fs:e.fs*th,iv:e.iv*is,is:e.is*is,m:e.m,c:e.c}};
+const dryMul=()=>S.un.up.alloy?.9:1;
+const hardPay=()=>HARD?1.4:1,hardCost=()=>HARD?1.3:1,hardRew=()=>HARD?1.3:1;
+function stageData(st){
+ const e=eng(st.eng),t=TANK[st.tank];
+ return{fuel:t.fuel,fuelMax:t.fuel,dry:(t.dry+ENG[st.eng].m*st.n)*dryMul(),fv:e.fv*st.n,fs:e.fs*st.n,iv:e.iv,is:e.is,mdot:e.fv*st.n/(e.iv*G0),r:t.r,h:t.h,n:st.n,eng:st.eng,tank:st.tank};
+}
+function designStats(des,mi){
+ const pay=MISSIONS[mi].pay*hardPay(),stg=des.stages.map(stageData);let dv=0,cost=0;const per=[];
+ for(let i=stg.length-1;i>=0;i--){
+  let above=pay;for(let j=i+1;j<stg.length;j++)above+=stg[j].dry+stg[j].fuel;
+  const mex=i===0&&des.srb?des.srb*(SRB.dry+SRB.fuel):0;
+  const m0=above+stg[i].dry+stg[i].fuel+mex,m1=m0-stg[i].fuel,d=stg[i].iv*G0*Math.log(m0/m1);
+  per[i]={m0,dv:d,twr:(stg[i].fv+(i===0&&des.srb?des.srb*SRB.fv:0))/(m0*G0)};
+ }
+ for(const p of per)dv+=p.dv;
+ let m0=pay;for(const s of stg)m0+=s.dry+s.fuel;if(des.srb)m0+=des.srb*(SRB.dry+SRB.fuel);
+ const th=stg[0].fs+(des.srb?des.srb*SRB.fs:0);
+ for(const st of des.stages)cost+=ENG[st.eng].c*st.n+TANK[st.tank].c;cost+=des.srb*SRB.c;
+ return{m0,twr:th/(m0*G0),dv,per,cost:cost*hardCost(),pay,s1cost:(ENG[des.stages[0].eng].c*des.stages[0].n+TANK[des.stages[0].tank].c+des.srb*SRB.c)*hardCost()};
+}
+let mode="menu",F=null,keys=new Set(),drag=null;
+const WARPS=[1,2,5,10,50,100,1000,1e4,1e5,1e6];
+function launch(){
+ const des=JSON.parse(JSON.stringify(S.design)),mi=S.sel,ds=designStats(des,mi);
+ S.money-=ds.cost;S.launches++;save();
+ F={mi,pay:MISSIONS[mi].pay*hardPay(),stages:des.stages.map(stageData),cur:0,srb:des.srb?{n:des.srb,fuel:SRB.fuel*des.srb,dry:SRB.dry*des.srb*dryMul(),on:true}:null,
+  x:0,y:RE,vx:0,vy:0,t:-3,ft:0,throttle:1,mode:1,trim:0,man:0,wi:0,warp:1,debris:[],maxAlt:0,over:false,ds,assist:false,burning:false,cost:ds.cost,s1cost:ds.s1cost,reuse:!!S.un.up.reuse,achieved:false,msg:"",msgT:0,camYaw:.55,camPitch:.12,phi:0,heading:0,paused:false};
+ F.len=F.stages.reduce((a,s)=>a+s.h+3,0)+8;F.camD=Math.max(70,F.len*2.1);F.nel=elements();
+ ui.classList.remove("on");mode="fly";
+}
+const alt=()=>hyp(F.x,F.y)-RE;
+function massNow(){let m=F.pay;for(let i=F.cur;i<F.stages.length;i++)m+=F.stages[i].dry+F.stages[i].fuel;if(F.srb&&F.srb.on)m+=F.srb.dry+F.srb.fuel;return m}
+function elements(){
+ const r=hyp(F.x,F.y),v2=F.vx*F.vx+F.vy*F.vy,h=F.x*F.vy-F.y*F.vx,eps=v2/2-MU/r,e=Math.sqrt(Math.max(0,1+2*eps*h*h/(MU*MU)));
+ let ra=Infinity,rp,vinf=0,a=0;
+ if(eps<0){a=-MU/(2*eps);ra=a*(1+e);rp=a*(1-e)}else{rp=(h*h/MU)/(1+e);vinf=Math.sqrt(2*eps)}
+ return{r,eps,e,h,a,ra,rp,vinf,v:Math.sqrt(v2),vr:(F.x*F.vx+F.y*F.vy)/r};
+}
+function progPitch(){const a=alt(),p=a<800?0:90*Math.pow(clamp((a-800)/PEND,0,1),PEXP);return clamp(p+F.trim,-5,175)*Math.PI/180}
+function pitchTarget(el){
+ if(F.mode===1)return progPitch();
+ if(F.mode===2){if(el.v<30)return 0;const U=[F.x/el.r,F.y/el.r],T=[U[1],-U[0]];return Math.atan2(F.vx*T[0]+F.vy*T[1],F.vx*U[0]+F.vy*U[1])}
+ return F.man*Math.PI/180;
+}
+function dropStage(auto){
+ if(F.cur>=F.stages.length-1)return false;
+ F.debris.push({s:F.stages[F.cur],t:0,rot:rnd(-1,1),kind:"stage"});F.cur++;F.msg=(auto?"Auto-staging → ":"Staging → ")+"stage "+(F.cur+1);F.msgT=3;return true;
+}
+function step(h){
+ const r=hyp(F.x,F.y),al=r-RE,U=[F.x/r,F.y/r],T=[U[1],-U[0]],el=F.nel;
+ let thr=F.throttle,heading=pitchTarget(el);
+ if(F.assist){
+  if(el.eps<0&&el.ra<RE+190e3&&el.rp<RE+120e3){thr=1;heading=progPitch()}
+  else if(el.vr>40&&el.eps<0){thr=0;heading=Math.PI/2}
+  else{heading=Math.atan2(F.vx*T[0]+F.vy*T[1],F.vx*U[0]+F.vy*U[1]);thr=1;if(el.eps<0&&(el.ra-el.rp)<(el.rp-RE+1e5)*.04&&el.rp>RE+120e3){F.assist=false;F.msg="Orbit assist: orbit circularized";F.msgT=4;thr=0}}
+ }
+ const p=Math.exp(-al/8000),rho=al<150e3?1.225*Math.exp(-al/8000):0;
+ let ax=-MU*F.x/(r*r*r),ay=-MU*F.y/(r*r*r),F_=0,burning=false;
+ const hx=Math.cos(heading)*U[0]+Math.sin(heading)*T[0],hy=Math.cos(heading)*U[1]+Math.sin(heading)*T[1];
+ if(F.t>=0){
+  const st=F.stages[F.cur];
+  if(st.fuel>0&&thr>0){
+   const isp=st.iv-(st.iv-st.is)*p;let dm=st.mdot*thr*h;if(dm>st.fuel)dm=st.fuel;
+   st.fuel-=dm;F_+=dm/h*isp*G0;burning=true;
+   if(st.fuel<=0){st.fuel=0;if(!dropStage(true)){F.msg="Out of fuel";F.msgT=4}}
+  }
+  if(F.srb&&F.srb.on){
+   const isp=SRB.iv-(SRB.iv-SRB.is)*p,md=F.srb.n*SRB.fv/(SRB.iv*G0);let dm=md*h;if(dm>F.srb.fuel)dm=F.srb.fuel;
+   F.srb.fuel-=dm;F_+=dm/h*isp*G0;burning=true;
+   if(F.srb.fuel<=0){F.srb.on=false;F.debris.push({s:{r:SRB.r,h:SRB.h},t:0,rot:rnd(-1,1),kind:"srb"});F.msg="Boosters separated";F.msgT=3}
+  }
+ }
+ F.burning=burning;F.thrustNow=F_;
+ const mm=massNow();
+ ax+=F_/mm*hx;ay+=F_/mm*hy;
+ if(rho>0){const v=hyp(F.vx,F.vy),cd=.45*(S.un.up.fairing?.65:1)*(HARD?1.3:1),R=Math.max(F.stages[F.cur].r,F.srb&&F.srb.on?F.stages[0].r+1.2:0),k=.5*rho*cd*Math.PI*R*R*v/mm;ax-=k*F.vx;ay-=k*F.vy}
+ F.vx+=ax*h;F.vy+=ay*h;F.x+=F.vx*h;F.y+=F.vy*h;
+ const nr=hyp(F.x,F.y);
+ if(nr<=RE){
+  const U2=[F.x/nr,F.y/nr],vr=F.vx*U2[0]+F.vy*U2[1],vv=hyp(F.vx,F.vy);
+  if(F.ft>6&&vv>15){F.crashed=true;crash(vv);return}
+  F.x=U2[0]*RE;F.y=U2[1]*RE;if(vr<0){F.vx-=vr*U2[0];F.vy-=vr*U2[1]}F.vx*=.9;F.vy*=.9;
+  if(F.ft>8&&F.t>=0&&vv<3&&!burning){landed()}
+ }
+ if(F.t>=0)F.ft+=h;F.heading=heading;F.phi=Math.atan2(F.x,F.y);
+}
+function crash(v){if(F.over)return;F.over=true;F.failed=true;F.msg="Vehicle lost — impact at "+fmt(v)+" m/s";endFlight()}
+function landed(){if(F.over)return;F.over=true;F.failed=!F.achieved;if(F.achieved)completeMission();else{F.msg="Landed without completing the objective";endFlight()}}
+function checkMission(el){
+ if(F.over||F.achieved)return;const a=alt(),id=MISSIONS[F.mi].id,oa=el.ra-RE,op=el.rp-RE;
+ F.maxAlt=Math.max(F.maxAlt,a);let ok=false;
+ if(id==="karman")ok=F.maxAlt>=100e3;
+ else if(id==="leo")ok=el.eps<0&&op>=160e3;
+ else if(id==="gto")ok=el.eps<0&&op>=160e3&&oa>=35786e3;
+ else if(id==="moon")ok=op>=160e3&&oa>=384400e3;
+ else if(id==="mars")ok=el.eps>0&&op>=160e3&&el.vinf>=2900;
+ else if(id==="jupiter")ok=el.eps>0&&op>=160e3&&el.vinf>=8800;
+ if(ok&&!F.burning){F.achieved=true;F.msg="OBJECTIVE ACHIEVED! Press ENTER to complete the mission.";F.msgT=1e9}
+}
+function completeMission(){
+ if(!F||F.done)return;F.done=true;F.over=true;const first=!S.done[MISSIONS[F.mi].id],rew=MISSIONS[F.mi].rew*hardRew()*(first?1:.4);
+ const refund=F.reuse?F.s1cost*.5:0;S.money+=rew+refund;S.done[MISSIONS[F.mi].id]=1;
+ if(first){S.max=Math.max(S.max,Math.min(MISSIONS.length-1,F.mi+1));Wallet.earn(5+F.mi*10,"mission")}save();mode="result";
+ show(`<div class="panel"><h2 style="color:#6aff9a">MISSION COMPLETE</h2><h1 style="font-size:34px">${MISSIONS[F.mi].n}</h1><p class="muted">Reward <b style="color:#ffd24a">${$m(rew)}</b>${first?" (first completion!)":" (repeat reward)"}${refund?" · Booster recovery refund <b>"+$m(refund)+"</b>":""}<br>Launch cost was ${$m(F.cost)} · Balance <b>${$m(S.money)}</b></p><button class="big" data-a="hangar">Back to workshop</button></div>`);
+}
+function endFlight(){mode="result";setTimeout(()=>show(`<div class="panel"><h2 style="color:#ff6a6a">MISSION FAILED</h2><p class="muted">${F.msg||"The rocket did not complete the objective."}<br>Max altitude ${kmf(F.maxAlt)} · Launch cost ${$m(F.cost)} (lost) · Balance <b>${$m(S.money)}</b></p><button class="big" data-a="hangar">Back to workshop</button></div>`),600)}
+function update(dt){
+ if(mode!=="fly"||!F||F.paused)return;
+ const dtr=Math.min(dt,.05);
+ const cap=F.t<0?0:(F.burning||alt()<70e3)?(alt()<70e3?0:3):9;
+ if(F.wi>cap)F.wi=cap;F.warp=WARPS[F.wi];
+ if(F.t<0){F.t+=dtr;if(F.t>=0){F.msg="LIFTOFF!";F.msgT=2}return}
+ if(keys.has("w")||keys.has("arrowup")||keys.has("shift"))F.throttle=Math.min(1,F.throttle+dtr*.8);
+ if(keys.has("s")||keys.has("arrowdown")||keys.has("control"))F.throttle=Math.max(0,F.throttle-dtr*.8);
+ const rot=(keys.has("d")||keys.has("arrowright")?1:0)-(keys.has("a")||keys.has("arrowleft")?1:0);
+ if(rot){if(F.mode===1)F.trim=clamp(F.trim+rot*25*dtr,-60,60);else if(F.mode===3)F.man=clamp(F.man+rot*30*dtr,0,180)}
+ F.msgT-=dtr;if(F.msgT<=0&&!F.achieved)F.msg="";
+ let remain=dtr*F.warp,steps=0;
+ while(remain>1e-6&&steps<3000&&!F.over){
+  F.nel=elements();const r=F.nel.r,v=Math.max(F.nel.v,200);
+  const burn=F.burning||(F.throttle>0&&F.stages[F.cur].fuel>0)||(F.srb&&F.srb.on);
+  const h=Math.min(remain,burn||alt()<100e3?.04:clamp(.004*r/v,.2,4000));
+  step(h);remain-=h;steps++;
+ }
+ F.nel=elements();checkMission(F.nel);
+ if(F.moonAng==null&&F.nel.ra>1.5e8&&F.nel.eps<0||F.moonAng==null&&F.nel.eps>0&&F.nel.r>2e8){const el=F.nel,v2=el.v*el.v,rv=F.x*F.vx+F.y*F.vy,ex=((v2-MU/el.r)*F.x-rv*F.vx)/MU,ey=((v2-MU/el.r)*F.y-rv*F.vy)/MU;F.moonAng=Math.atan2(-ey,-ex)}
+ for(const d of F.debris)d.t+=dtr;F.debris=F.debris.filter(d=>d.t<7);
+}
+
+// ---------------- rendering ----------------
+const FOC=720,CX=W/2,CY=H*.56,NEAR=3;
+function camAng(){const y=F.camYaw,q=-F.camPitch;return{cy:Math.cos(y),sy:Math.sin(y),cq:Math.cos(q),sq:Math.sin(q)}}
+let CA=null;
+function toCam(a,b,c){const x1=a*CA.cy+c*CA.sy,z1=-a*CA.sy+c*CA.cy,y1=b;return[x1,y1*CA.cq-z1*CA.sq,y1*CA.sq+z1*CA.cq+F.camD]}
+function rot(a,b,c){const x1=a*CA.cy+c*CA.sy,z1=-a*CA.sy+c*CA.cy,y1=b;return[x1,y1*CA.cq-z1*CA.sq,y1*CA.sq+z1*CA.cq]}
+const sc=p=>[CX+p[0]*FOC/p[2],CY-p[1]*FOC/p[2]];
+function camPos(){const q=-F.camPitch,y1=-F.camD*Math.sin(q),z1=-F.camD*Math.cos(q);return[-z1*CA.sy,y1,z1*CA.cy]}
+function clipPoly(P,zn){const out=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ina=a[2]>=zn,inb=b[2]>=zn;if(ina)out.push(a);if(ina!==inb){const t=(zn-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,zn])}}return out}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=hyp(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+function limbPoly(Rr,E,C){
+ const D=[E[0]-C[0],E[1]-C[1],E[2]-C[2]],d=hyp(D[0],D[1],D[2]);if(d<=Rr+1)return null;
+ const n=[D[0]/d,D[1]/d,D[2]/d],k=Rr*Rr/d,ctr=[E[0]-n[0]*k,E[1]-n[1]*k,E[2]-n[2]*k],rho=Rr*Math.sqrt((d-Rr)*(d+Rr))/d;
+ let u=cross(n,[0,1,0]);if(hyp(u[0],u[1],u[2])<.05)u=cross(n,[1,0,0]);u=norm(u);const v=cross(n,u),P=[];
+ for(let i=0;i<96;i++){const a=i/96*TAU,c=Math.cos(a)*rho,s=Math.sin(a)*rho;P.push(toCam(ctr[0]+u[0]*c+v[0]*s,ctr[1]+u[1]*c+v[1]*s,ctr[2]+u[2]*c+v[2]*s))}
+ return clipPoly(P,NEAR);
+}
+function polyPath(P){ctx.beginPath();for(let i=0;i<P.length;i++){const s=sc(P[i]);s[0]=clamp(s[0],-6e4,6e4);s[1]=clamp(s[1],-6e4,6e4);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.closePath()}
+const lerp=(a,b,t)=>a+(b-a)*t,mix=(c1,c2,t)=>"rgb("+[0,1,2].map(i=>Math.round(lerp(c1[i],c2[i],t))).join(",")+")";
+const STARS=[];for(let i=0;i<220;i++){const a=Math.random()*TAU,z=Math.random()*2-1,r=Math.sqrt(1-z*z);STARS.push([r*Math.cos(a),r*Math.sin(a),z,Math.random()*.7+.3])}
+const LAND=[];(function(){for(let i=0;i<5200;i++){const la=Math.asin(Math.random()*2-1),lo=Math.random()*TAU;const n=Math.sin(lo*2.1+1)*Math.cos(la*3.1)+Math.sin(lo*5.3+la*2)*.5+Math.cos(la*4+lo)*.4;if(n>.35)LAND.push([Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la),n])}})();
+function frame(){return{U:[F.x/hyp(F.x,F.y),F.y/hyp(F.x,F.y)],T:[F.y/hyp(F.x,F.y),-F.x/hyp(F.x,F.y)]}}
+function toLocal(px,py,pz,fr){const rx=px-F.x,ry=py-F.y;return[rx*fr.T[0]+ry*fr.T[1],rx*fr.U[0]+ry*fr.U[1],pz]}
+function dirLocal(dx,dy,dz,fr){return[dx*fr.T[0]+dy*fr.T[1],dx*fr.U[0]+dy*fr.U[1],dz]}
+function drawWorld(){
+ const a=Math.max(0,alt()),f=clamp(a/80e3,0,1),fr=frame();
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,mix([50,110,210],[1,2,10],Math.pow(f,.55)));g.addColorStop(.7,mix([160,205,245],[3,5,18],Math.pow(f,.7)));g.addColorStop(1,mix([200,225,250],[3,5,18],f));
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // stars
+ const sa=clamp((a-25e3)/60e3,0,1);
+ if(sa>0){ctx.fillStyle="#fff";for(const s of STARS){const l=dirLocal(s[0],s[1],s[2],fr),p=rot(l[0],l[1],l[2]);if(p[2]<=.05)continue;const q=sc([p[0],p[1],p[2]]);const x=CX+p[0]/p[2]*FOC,y=CY-p[1]/p[2]*FOC;if(x<0||x>W||y<0||y>H)continue;ctx.globalAlpha=sa*s[3];ctx.fillRect(x,y,1.6,1.6)}ctx.globalAlpha=1}
+ // Earth
+ const C=camPos(),E=[0,-(RE+a),0],cr=toCam(0,0,0);
+ const camAlt=RE+a+C[1]-RE;
+ const pl=limbPoly(RE,E,C);
+ const spin=(F.simT||0)*7.292e-5-4.659;
+ if(pl&&pl.length>2){
+  const low=a<12e3;
+  ctx.fillStyle=low?"#4a8a46":"#1c4f9a";polyPath(pl);ctx.fill();
+  ctx.save();polyPath(pl);ctx.clip();
+  // land dots
+  ctx.fillStyle="#4a9a46";
+  const cs=Math.cos(spin),sn=Math.sin(spin),lim=low?0:1;
+  if(!low)for(let i=0;i<LAND.length;i++){const p=LAND[i];const X=p[0]*cs-p[1]*sn,Y=p[0]*sn+p[1]*cs,Z=p[2];
+   const px=X*RE,py=Y*RE;const rel=toLocal(px,py,Z*RE,fr);const nl=dirLocal(X,Y,Z,fr);const cp=[C[0]-rel[0],C[1]-rel[1],C[2]-rel[2]];
+   if(nl[0]*cp[0]+nl[1]*cp[1]+nl[2]*cp[2]<=0)continue;const q=toCam(rel[0],rel[1],rel[2]);if(q[2]<NEAR)continue;const rr=FOC*RE*.0085/q[2];if(rr<.7)continue;const x=CX+q[0]/q[2]*FOC,y=CY-q[1]/q[2]*FOC;if(x<-50||x>W+50||y<-50||y>H+50)continue;
+   ctx.fillStyle=p[3]>.9?"#b9a86a":"#4a9a46";ctx.beginPath();ctx.arc(x,y,Math.min(rr,22),0,TAU);ctx.fill()}
+  // ground grid + pad at low altitude
+  if(a<25e3){
+   const gs=Math.pow(10,Math.ceil(Math.log10(Math.max(40,a/6)))),off=-(F.phi*RE)%gs;ctx.strokeStyle="rgba(20,60,20,.5)";ctx.lineWidth=1.5;
+   for(let i=-22;i<=22;i++){for(const dir of[0,1]){ctx.beginPath();let st=false;for(let k=-30;k<=30;k++){const u=k*gs/2,v=i*gs;const aa=dir?v+off:u,cc=dir?u:v;const p=toCam(aa,-a,cc);if(p[2]<NEAR){st=false;continue}const s=sc(p);st?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);st=true}ctx.stroke()}}
+   if(a<2500){const pad=(x,y,z,w,h,d,col)=>{ // box on ground at local a offset
+      const ox=-(F.phi*RE);const V=[[0,0,0],[w,0,0],[w,0,d],[0,0,d],[0,h,0],[w,h,0],[w,h,d],[0,h,d]].map(p=>toCam(ox+x+p[0],-a+y+p[1],z+p[2]));
+      const faces=[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]];faces.forEach((fc,i)=>{if(fc.some(j=>V[j][2]<NEAR))return;ctx.fillStyle=col[i%col.length];ctx.beginPath();fc.forEach((j,k)=>{const s=sc(V[j]);k?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.fill()})};
+    pad(-40,0,-40,80,1.5,80,["#7a7a82"]);pad(-38,1.5,-3,6,90,6,["#9a4a3a","#7a3a2a","#b05a44"]);pad(-30,0,-12,10,6,24,["#555","#444"])}
+  }
+  ctx.restore();
+  // atmosphere glow
+  if(a<400e3){const al=limbPoly(RE+55e3,E,C);if(al&&al.length>2){ctx.save();polyPath(al);ctx.lineWidth=Math.max(3,18-a/30e3);ctx.strokeStyle="rgba(130,190,255,"+(.5*(1-Math.min(1,a/380e3)))+")";ctx.stroke();ctx.restore()}}
+ }
+ // moon
+ if(F.moonAng!=null){const M=[Math.cos(F.moonAng)*MOON_D,Math.sin(F.moonAng)*MOON_D],rel=toLocal(M[0],M[1],0,fr),q=toCam(rel[0],rel[1],rel[2]);
+  if(q[2]>NEAR){const d=hyp(q[0],q[1],q[2]),rp=FOC*1.737e6/q[2],s=sc(q);if(s[0]>-200&&s[0]<W+200&&s[1]>-200&&s[1]<H+200){const gr=ctx.createRadialGradient(s[0]-rp*.3,s[1]-rp*.3,rp*.1,s[0],s[1],rp);gr.addColorStop(0,"#eee");gr.addColorStop(1,"#6a6a72");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(s[0],s[1],Math.max(2,Math.min(rp,3000)),0,TAU);ctx.fill()}}}
+}
+// rocket model
+const LIGHT=norm([-.4,.8,.5]);
+function rocketFrame(){const th=F.heading,ax=[Math.sin(th),Math.cos(th),0],p1=[Math.cos(th),-Math.sin(th),0],p2=[0,0,1];return{ax,p1,p2}}
+function cyl(RF,c0,s0,s1,r0,r1,col,off,alpha,segs){
+ segs=segs||14;const pts0=[],pts1=[],nrm=[];
+ for(let k=0;k<=segs;k++){const ph=k/segs*TAU,cp=Math.cos(ph),sp=Math.sin(ph);
+  const dir=[RF.p1[0]*cp+RF.p2[0]*sp,RF.p1[1]*cp+RF.p2[1]*sp,RF.p1[2]*cp+RF.p2[2]*sp];
+  const mk=(s,r)=>[RF.ax[0]*(s-c0)+dir[0]*r+off[0],RF.ax[1]*(s-c0)+dir[1]*r+off[1],RF.ax[2]*(s-c0)+dir[2]*r+off[2]];
+  pts0.push(toCam(...mk(s0,r0)));pts1.push(toCam(...mk(s1,r1)));nrm.push(dir)}
+ const quads=[];
+ for(let k=0;k<segs;k++){const n=[(nrm[k][0]+nrm[k+1][0])/2,(nrm[k][1]+nrm[k+1][1])/2,(nrm[k][2]+nrm[k+1][2])/2];const nc=rot(n[0],n[1],n[2]);if(nc[2]>0.02)continue;
+  const z=(pts0[k][2]+pts1[k][2]+pts0[k+1][2]+pts1[k+1][2])/4;const sh=.62+.5*clamp(n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2],0,1);quads.push({k,z,sh})}
+ quads.sort((a,b)=>b.z-a.z);
+ for(const q of quads){const k=q.k,P=[pts0[k],pts0[k+1],pts1[k+1],pts1[k]];if(P.some(p=>p[2]<NEAR))continue;ctx.fillStyle=shade(col,q.sh);ctx.globalAlpha=alpha==null?1:alpha;ctx.beginPath();P.forEach((p,i)=>{const s=sc(p);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.fill();ctx.globalAlpha=1}
+}
+function shade(c,k){return"rgb("+c.map(v=>Math.round(clamp(v*k,0,255))).join(",")+")"}
+function drawRocket(){
+ const RF=rocketFrame(),stg=F.stages,cur=F.cur;let len=0;for(let i=cur;i<stg.length;i++)len+=stg[i].h+3;len+=8;const c0=len*.45;
+ // debris
+ for(const d of F.debris){const off=[-RF.ax[0]*d.t*(8+d.t*6)+RF.p2[0]*d.t*5,-RF.ax[1]*d.t*(8+d.t*6)+RF.p2[1]*d.t*5,d.t*5];const h=d.s.h,r=d.s.r;cyl(RF,c0,-h*.5-3,h*.5-3,r,r,[110,110,118],off,Math.max(0,1-d.t/7))}
+ const cols=[[235,238,245],[210,214,226],[245,230,200],[225,235,240]];
+ let s=0;
+ // boosters
+ if(F.srb&&F.srb.on){const R1=stg[cur].r,n=F.srb.n;for(let i=0;i<n;i++){const al=i/n*TAU+.4,off=[RF.p1[0]*Math.cos(al)*(R1+SRB.r+.15)+RF.p2[0]*Math.sin(al)*(R1+SRB.r+.15),RF.p1[1]*Math.cos(al)*(R1+SRB.r+.15)+RF.p2[1]*Math.sin(al)*(R1+SRB.r+.15),Math.sin(al)*(R1+SRB.r+.15)];cyl(RF,c0,0,SRB.h,SRB.r,SRB.r,[230,230,236],off);cyl(RF,c0,SRB.h,SRB.h+3,SRB.r,.1,[200,60,60],off);cyl(RF,c0,-2,0,SRB.r*.7,SRB.r*.5,[60,60,66],off)}}
+ // flame
+ const thrFrac=F.burning?Math.max(.15,F.throttle):0,Z0=[0,0,0];
+ for(let i=cur;i<stg.length;i++){const st=stg[i];
+  const ntb=3;cyl(RF,c0,s,s+ntb,st.r*.35,st.r*.75,[60,60,68],Z0);s+=ntb;
+  cyl(RF,c0,s,s+st.h,st.r,st.r,cols[i%4],Z0);
+  if(st.h>8)cyl(RF,c0,s+st.h*.42,s+st.h*.5,st.r*1.005,st.r*1.005,[40,40,50],Z0);
+  s+=st.h}
+ cyl(RF,c0,s,s+4,stg[stg.length-1].r,stg[stg.length-1].r,[250,250,252],Z0);s+=4;
+ cyl(RF,c0,s,s+4.5,stg[stg.length-1].r,.15,[225,60,70],Z0);
+ // flame polygon
+ if(thrFrac>0&&F.burning){const r=stg[cur].r*.75,L=(14+thrFrac*30+Math.random()*6)*Math.max(.6,r/1.8),base=[RF.ax[0]*(-c0),RF.ax[1]*(-c0),RF.ax[2]*(-c0)],tip=[base[0]-RF.ax[0]*L,base[1]-RF.ax[1]*L,base[2]-RF.ax[2]*L];
+  const b=toCam(...base),t=toCam(...tip);if(b[2]>NEAR&&t[2]>NEAR){const sb=sc(b),st2=sc(t),dx=st2[0]-sb[0],dy=st2[1]-sb[1],l=hyp(dx,dy)||1,w=r*FOC/b[2];
+   for(const [col,k] of [["rgba(255,120,30,.85)",1],["rgba(255,220,120,.9)",.55],["rgba(255,255,255,.9)",.25]]){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(sb[0]-dy/l*w*k,sb[1]+dx/l*w*k);ctx.lineTo(st2[0]+(k===1?0:dx*(1-k)*.4),st2[1]+(k===1?0:dy*(1-k)*.4));ctx.lineTo(sb[0]+dy/l*w*k,sb[1]-dx/l*w*k);ctx.fill()}}}
+}
+function drawMap(el){
+ const X0=W-170,Y0=H-170,R=75;ctx.save();ctx.fillStyle="rgba(5,8,22,.72)";ctx.strokeStyle="rgba(120,170,255,.4)";ctx.beginPath();ctx.rect(X0-80,Y0-80,160,160);ctx.fill();ctx.stroke();ctx.beginPath();ctx.rect(X0-80,Y0-80,160,160);ctx.clip();
+ const ex=Math.max(RE*1.5,Math.min(el.eps<0?el.ra:Math.max(el.r*1.5,el.rp*3),6e9));let sc2=70/ex;
+ ctx.fillStyle="#2a6ac0";ctx.beginPath();ctx.arc(X0,Y0,Math.max(2.5,RE*sc2),0,TAU);ctx.fill();
+ if(F.moonAng!=null||ex>2e8){ctx.strokeStyle="rgba(200,200,200,.3)";ctx.beginPath();ctx.arc(X0,Y0,MOON_D*sc2,0,TAU);ctx.stroke()}
+ // conic
+ const e=el.e,p=el.h*el.h/MU,wv=Math.atan2(F.y,F.x);
+ const evx=((el.v*el.v-MU/el.r)*F.x-(F.x*F.vx+F.y*F.vy)*F.vx)/MU,evy=((el.v*el.v-MU/el.r)*F.y-(F.x*F.vx+F.y*F.vy)*F.vy)/MU,w=Math.atan2(evy,evx);
+ const sgn=el.h>=0?-1:1; // h>0 means counter-clockwise in x,y; our x/y frame: use direct
+ ctx.strokeStyle="#7ae8ff";ctx.lineWidth=1.5;ctx.beginPath();let first=true;
+ const lim=e<1?TAU:Math.acos(-1/e)*.98;
+ for(let i=0;i<=120;i++){const nu=e<1?i/120*TAU:(-lim+i/120*2*lim),r=p/(1+e*Math.cos(nu));if(r<0||r>1e11)continue;const ang=w+nu*(el.h>=0?1:-1),px=X0+Math.cos(ang)*r*sc2,py=Y0-Math.sin(ang)*r*sc2;first?ctx.moveTo(px,py):ctx.lineTo(px,py);first=false}
+ ctx.stroke();ctx.fillStyle="#ffd24a";ctx.beginPath();ctx.arc(X0+F.x*sc2,Y0-F.y*sc2,3,0,TAU);ctx.fill();
+ ctx.restore();ctx.fillStyle="#9fb0ff";ctx.font="10px system-ui";ctx.textAlign="left";ctx.fillText("ORBIT MAP",X0-76,Y0-68);
+}
+function bar(x,y,w,h,v,col,bg){ctx.fillStyle=bg||"#0008";ctx.fillRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x,y,w*clamp(v,0,1),h);ctx.strokeStyle="rgba(255,255,255,.25)";ctx.strokeRect(x,y,w,h)}
+function drawHUD(){
+ const el=F.nel,a=alt(),vs=el.vr,sp=el.v,st=F.stages[F.cur],ms=MISSIONS[F.mi];
+ ctx.textAlign="left";ctx.fillStyle="#000a";ctx.fillRect(0,0,W,34);ctx.font="bold 14px system-ui";ctx.fillStyle="#ffd24a";ctx.fillText("MISSION: "+ms.n+(HARD?"  ☠ HARD":""),10,22);ctx.fillStyle="#9fe6ff";ctx.font="12px system-ui";ctx.fillText(ms.d,300,21);
+ ctx.fillStyle="#0009";ctx.fillRect(10,44,210,150);ctx.font="13px system-ui";ctx.fillStyle="#fff";
+ const L=[["ALT",kmf(a)],["SPEED",fmt(sp)+" m/s"],["VERT",fmt(vs)+" m/s"],["APO",el.eps<0?kmf(el.ra-RE):el.eps>0?"ESCAPE":"∞"],["PERI",el.rp>RE?kmf(el.rp-RE):"—"],["TWR",F.thrustNow?fmt(F.thrustNow/(massNow()*G0),2):"0.00"],["v∞",el.eps>0?fmt(el.vinf)+" m/s":"—"]];
+ L.forEach((r,i)=>{ctx.fillStyle="#8ab";ctx.fillText(r[0],18,64+i*19);ctx.fillStyle="#fff";ctx.fillText(r[1],90,64+i*19)});
+ // fuel bars
+ ctx.fillStyle="#0009";ctx.fillRect(W-30,44,22,230);let by=48;
+ for(let i=F.stages.length-1;i>=0;i--){const s=F.stages[i],h=Math.max(8,200/F.stages.length-4);ctx.fillStyle="#0008";ctx.fillRect(W-27,by,16,h);const fr=i<F.cur?0:s.fuel/s.fuelMax;ctx.fillStyle=i===F.cur?"#ffb02a":"#5a8ad8";ctx.fillRect(W-27,by+h*(1-fr),16,h*fr);by+=h+4}
+ if(F.srb&&F.srb.on){ctx.fillStyle="#d86a4a";ctx.fillRect(W-27,by,16,6)}
+ ctx.save();ctx.translate(W-12,288);ctx.rotate(-Math.PI/2);ctx.fillStyle="#9fb0ff";ctx.font="10px system-ui";ctx.fillText("FUEL / STAGES",0,0);ctx.restore();
+ // throttle
+ ctx.fillStyle="#9fb0ff";ctx.font="11px system-ui";ctx.fillText("THROTTLE",18,210);bar(18,216,150,10,F.throttle,"#6aff9a");
+ ctx.fillText("MODE: "+["","PROGRAM","PROGRADE","MANUAL"][F.mode]+(F.mode===1&&F.trim?" ("+(F.trim>0?"+":"")+Math.round(F.trim)+"°)":"")+(F.mode===3?" "+Math.round(F.man)+"°":""),18,244);
+ ctx.fillStyle=F.assist?"#ffe27a":"#7a86a8";ctx.fillText("AUTO-ORBIT [O]: "+(F.assist?"ON":"off"),18,262);
+ ctx.fillStyle="#9fb0ff";ctx.fillText("WARP: ×"+fmt(F.warp)+"  ( , . )",18,280);
+ const dv=(()=>{const s=F.stages[F.cur];if(!s)return 0;let m1=F.pay;for(let i=F.cur+1;i<F.stages.length;i++)m1+=F.stages[i].dry+F.stages[i].fuel;m1+=s.dry;const m0=m1+s.fuel;return s.iv*G0*Math.log(m0/m1)})();
+ ctx.fillText("Stage "+(F.cur+1)+"/"+F.stages.length+" Δv left ≈ "+fmt(dv)+" m/s",18,298);
+ ctx.fillStyle="#cfe";ctx.font="11px system-ui";ctx.fillText("W/S throttle · A/D trim/pitch · SPACE stage · M mode · O auto-orbit · Z full · X cut · P pause",10,H-10);
+ if(F.t<0){ctx.fillStyle="#ffe27a";ctx.font="bold 72px system-ui";ctx.textAlign="center";ctx.fillText(Math.ceil(-F.t),W/2,H*.3);ctx.font="bold 18px system-ui";ctx.fillText("IGNITION SEQUENCE START",W/2,H*.3+34)}
+ if(F.msg){ctx.textAlign="center";ctx.font="bold 22px system-ui";ctx.fillStyle=F.achieved?"#6aff9a":"#ffe27a";ctx.fillText(F.msg,W/2,H*.22+(F.t<0?60:0))}
+ if(F.paused){ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="bold 40px system-ui";ctx.textAlign="center";ctx.fillText("PAUSED",W/2,H/2);ctx.font="16px system-ui";ctx.fillText("P resume · Esc abort mission",W/2,H/2+30)}
+ drawMap(el);
+}
+function draw(){
+ if(mode==="fly"||mode==="result"){if(!F){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);return}CA=camAng();drawWorld();drawRocket();drawHUD()}
+ else{ // menu backdrop: starry sky + simple pad rocket
+  ctx.fillStyle="#05081a";ctx.fillRect(0,0,W,H);const t=performance.now()/1000;for(let i=0;i<90;i++){ctx.fillStyle="rgba(255,255,255,"+(.3+.5*((i*37)%10)/10)+")";ctx.fillRect((i*127+t*4)%W,(i*71)%H,1.5,1.5)}
+  const g=ctx.createRadialGradient(W/2,H+420,300,W/2,H+420,520);g.addColorStop(0,"#2a6ac0");g.addColorStop(1,"#14305a");ctx.fillStyle=g;ctx.beginPath();ctx.arc(W/2,H+420,520,0,TAU);ctx.fill();
+ }
+}
+// ---------------- UI ----------------
+function show(h){ui.innerHTML=h;ui.classList.add("on");ui.scrollTop=0}
+function engOpts(sel){return Object.keys(ENG).filter(k=>S.un.eng[k]).map(k=>`<option value="${k}" ${k===sel?"selected":""}>${ENG[k].n}</option>`).join("")}
+function tankOpts(sel){return Object.keys(TANK).filter(k=>S.un.tank[k]).map(k=>`<option value="${k}" ${k===sel?"selected":""}>${TANK[k].n} (${fmt(TANK[k].fuel/1000)} t)</option>`).join("")}
+function hangar(){
+ mode="menu";F=null;const D=S.design,ds=designStats(D,S.sel),ms=MISSIONS[S.sel];
+ const mis=MISSIONS.map((m,i)=>{const lock=i>S.max,sel=i===S.sel;return `<div class="card ${sel?"sel":""} ${lock?"lock":""}" data-a="${lock?"":"mis"}" data-i="${i}"><b>${S.done[m.id]?"✓ ":""}${m.n}</b><span>${lock?"Complete the previous mission":m.d}</span><span class="rw">Reward ${$m(m.rew*hardRew())} · payload ${fmt(m.pay*hardPay())} kg</span></div>`}).join("");
+ const stg=D.stages.map((st,i)=>{const p=ds.per[i];const warn=(i===0?ds.twr<1.15:p.twr<.5)?`<b class="warn">${i===0?"TWR too low to lift off well":"Low TWR — hard to hold altitude"}</b>`:"";return `<div class="stg"><b>Stage ${i+1}${i===0?" (first to fire)":""}</b> <select data-f="eng" data-s="${i}">${engOpts(st.eng)}</select> × <select data-f="n" data-s="${i}">${[1,2,3,4,5,6,7,8,9].map(n=>`<option ${n===st.n?"selected":""}>${n}</option>`).join("")}</select> <select data-f="tank" data-s="${i}">${tankOpts(st.tank)}</select> ${D.stages.length>1?`<button class="sm" data-a="rm" data-s="${i}">✕</button>`:""}<div class="muted">Δv ${fmt(p.dv)} m/s · TWR ${fmt(p.twr,2)} · mass ${fmt(p.m0/1000,1)} t ${warn}</div></div>`}).join("");
+ const srb=S.un.srb?`<div class="stg">Solid boosters (strap-on, stage 1): <select data-f="srb">${[0,1,2,3,4,5,6].map(n=>`<option ${n===D.srb?"selected":""}>${n}</option>`).join("")}</select> <span class="muted">+${fmt(SRB.fv/1000)} kN, ${fmt(SRB.fuel/1000)} t each</span></div>`:"";
+ const money=S.money;
+ const shop=[...Object.keys(ENG).filter(k=>!S.un.eng[k]).map(k=>[ "e:"+k,ENG[k].n+" — "+ENG[k].d+` (${fmt(ENG[k].fv/1000)} kN, Isp ${ENG[k].iv}s)`,ENG[k].u]),
+  ...Object.keys(TANK).filter(k=>!S.un.tank[k]).map(k=>["t:"+k,TANK[k].n+" — "+fmt(TANK[k].fuel/1000)+" t propellant",TANK[k].u]),
+  ...(S.un.srb?[]:[["s","Solid Rocket Boosters — cheap thrust for liftoff",SRB.u]]),
+  ...Object.keys(UPGR).filter(k=>!S.un.up[k]).map(k=>["u:"+k,UPGR[k].n+" — "+UPGR[k].d,UPGR[k].u])].map(it=>`<div class="up"><div>${it[1]}</div><button data-a="buy" data-id="${it[0]}" ${money>=it[2]?"":"disabled"}>${$m(it[2])}</button></div>`).join("")||"<p class='muted'>Everything unlocked!</p>";
+ const bad=ds.twr<=1.0,poor=money<ds.cost;
+ show(`<div class="panel wide"><h1>LIFTOFF</h1><p class="muted">Design a rocket from real launch-vehicle parts and fly it from Earth. You have limited fuel and engine power: balance thrust, tanks and staging to meet each mission's delta-v. Balance <b style="color:#ffd24a">${$m(money)}</b></p>
+ <h2>1 · Mission</h2><div class="cards">${mis}</div>
+ <h2>2 · Rocket (stage 1 = bottom)</h2>${stg}${srb}${D.stages.length<4?`<button data-a="add">+ Add upper stage</button>`:""}
+ <div class="stats"><b>Liftoff mass ${fmt(ds.m0/1000,1)} t</b> · TWR ${fmt(ds.twr,2)} · total Δv ≈ ${fmt(ds.dv)} m/s · launch cost <b style="color:#ffd24a">${$m(ds.cost)}</b> (payload ${fmt(ds.pay)} kg)<br><span class="muted">Rule of thumb: reaching orbit takes ≈ 9,300 m/s, Moon transfer ≈ 12,500, Mars ≈ 13,000, Jupiter ≈ 16,000+. Upper stages need TWR above ~0.5.</span></div>
+ <button class="big" data-a="launch" ${bad||poor?"disabled":""}>🚀 LAUNCH</button>${bad?`<div class="warn">TWR is ${fmt(ds.twr,2)} — the rocket can't leave the pad.</div>`:""}${poor?`<div class="warn">Not enough money for this rocket.</div>`:""}
+ <h2>3 · Parts &amp; upgrades</h2>${shop}
+ <p class="muted">Tips: press <b>O</b> for Auto-Orbit (flies the ascent and circularizes). After orbit, use <b>M</b> for PROGRADE mode and burn for the Moon or Mars. <b>,</b> and <b>.</b> change time warp while coasting.<br><button class="sm" data-a="title">Back</button> <button class="sm" data-a="reset">Reset progress</button></p></div>`)
+}
+function title(){mode="title";show(`<div class="panel"><h1>LIFTOFF</h1><p class="muted">Launch from Earth in 3D. Build real rockets from engines, tanks and boosters, manage fuel and thrust, and complete missions to orbit, the Moon, Mars and Jupiter. Earn money, buy better parts and upgrade your rockets.</p><button class="big" data-a="hangar">Enter the workshop</button>${S.launches?`<p class="muted">Launches: ${S.launches} · Balance ${$m(S.money)}</p>`:""}</div>`)}
+ui.addEventListener("change",e=>{const t=e.target,f=t.dataset.f;if(!f)return;if(f==="srb")S.design.srb=+t.value;else{const st=S.design.stages[+t.dataset.s];st[f]=f==="n"?+t.value:t.value}save();hangar()});
+ui.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!b.dataset.a)return;const a=b.dataset.a;
+ if(a==="hangar")hangar();else if(a==="title")title();
+ else if(a==="mis"){S.sel=+b.dataset.i;save();hangar()}
+ else if(a==="add"){const l=S.design.stages[S.design.stages.length-1];S.design.stages.push({eng:Object.keys(ENG).find(k=>S.un.eng[k]&&k!=="pf")||"pf",n:1,tank:"S"});save();hangar()}
+ else if(a==="rm"){S.design.stages.splice(+b.dataset.s,1);save();hangar()}
+ else if(a==="launch"){const ds=designStats(S.design,S.sel);if(ds.twr>1&&S.money>=ds.cost)launch()}
+ else if(a==="reset"){if(confirm("Reset all LIFTOFF progress?")){S=defaultSave();save();hangar()}}
+ else if(a==="buy"){const id=b.dataset.id,[k,v]=id.split(":");let c=0;
+  if(k==="e")c=ENG[v].u;else if(k==="t")c=TANK[v].u;else if(k==="s")c=SRB.u;else c=UPGR[v].u;
+  if(S.money>=c){S.money-=c;if(k==="e")S.un.eng[v]=1;else if(k==="t")S.un.tank[v]=1;else if(k==="s")S.un.srb=1;else S.un.up[v]=1;save()}hangar()}
+});
+function abortFlight(){if(!F||F.over)return;F.over=true;if(F.achieved){F.done=false;completeMission()}else{F.failed=true;F.msg="Mission aborted";endFlight()}}
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();if(e.repeat)return;keys.add(k);
+ if(mode!=="fly"||!F)return;
+ if(k==="p"){F.paused=!F.paused;return}
+ if(k==="escape"){if(F.paused)abortFlight();else F.paused=true;return}
+ if(F.paused||F.over)return;
+ if(k===" "&&F.t>=0){if(!dropStage(false)){F.msg="No more stages";F.msgT=2}}
+ else if(k==="m"){F.mode=F.mode%3+1;F.assist=false;if(F.mode===3){F.man=Math.round(F.heading*180/Math.PI)}}
+ else if(k==="o"){F.assist=!F.assist;if(F.assist){F.throttle=1}F.msg=F.assist?"Auto-orbit engaged":"Auto-orbit off";F.msgT=2}
+ else if(k==="z")F.throttle=1;else if(k==="x")F.throttle=0;
+ else if(k==="."){F.wi=Math.min(9,F.wi+1)}else if(k===","){F.wi=Math.max(0,F.wi-1)}
+ else if(k==="enter"&&F.achieved)completeMission();
+});
+addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));addEventListener("blur",()=>{keys.clear();if(mode==="fly"&&F)F.paused=true});
+cv.addEventListener("mousedown",e=>{drag={x:e.clientX,y:e.clientY}});addEventListener("mouseup",()=>drag=null);
+addEventListener("mousemove",e=>{if(drag&&F){F.camYaw+=(e.clientX-drag.x)*.006;F.camPitch=clamp(F.camPitch+(e.clientY-drag.y)*.004,-.3,1.2);drag={x:e.clientX,y:e.clientY}}});
+cv.addEventListener("wheel",e=>{if(F){F.camD=clamp(F.camD*(1+Math.sign(e.deltaY)*.1),F.len*1.2,F.len*8);e.preventDefault()}},{passive:false});
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(F&&mode==="fly"&&!F.paused&&F.t>=0)F.simT=(F.simT||0)+dt*F.warp;update(dt);try{draw()}catch(err){console.error(err)}requestAnimationFrame(loop)}
+title();requestAnimationFrame(loop);
+
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eebed1c38ff64fe198b5966a87ab3236"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Exit to Index --><a id="exit-to-index" href="index.html" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(10,12,24,.78);color:#fff;font:700 12px/1 system-ui,sans-serif;padding:9px 12px 9px 9px;border-radius:0 10px 10px 0;border:1px solid rgba(255,255,255,.35);border-left:0;text-decoration:none;letter-spacing:.3px;opacity:.7;transition:opacity .15s,padding .15s;box-shadow:2px 2px 10px rgba(0,0,0,.4)" onmouseover="this.style.opacity=1;this.style.paddingLeft='14px'" onmouseout="this.style.opacity=.7;this.style.paddingLeft='9px'">&#9664; Exit to Index</a><!-- End Exit to Index -->
+<!-- Mobile controls --><script>window.__MOBILE_CFG={joy:{left:"a",right:"d",up:"w",down:"s"},size:50,rows:2,buttons:[{k:" ",label:"STAGE"},{k:"o",label:"AUTO"},{k:"m",label:"MODE"},{k:"z",label:"FULL"},{k:"x",label:"CUT"},{k:".",label:"WARP+"},{k:",",label:"WARP-"},{k:"enter",label:"DONE"},{k:"p",label:"❚❚"}]};</script><script>(function(){
+ if(window.__mcLoaded)return;window.__mcLoaded=true;
+ var isTouch=("ontouchstart" in window)||(navigator.maxTouchPoints>0)||(window.matchMedia&&matchMedia("(pointer: coarse)").matches);
+ if(!isTouch)return;
+ var cfg=window.__MOBILE_CFG||{};
+ var css=document.createElement("style");
+ css.textContent="html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}"+
+ ".mc-joy{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.32);z-index:2147482000;touch-action:none;user-select:none;-webkit-user-select:none}"+
+ ".mc-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 10px rgba(0,0,0,.4)}"+
+ ".mc-btn{position:fixed;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font:700 12px/1.1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2147482000;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 1px 3px #000}"+
+ ".mc-btn.on{background:rgba(255,255,255,.45)}.mc-hide{display:none!important}"+
+ "#mc-rotate{position:fixed;inset:0;z-index:2147483600;background:rgba(6,8,20,.96);color:#fff;font:600 18px system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}"+
+ "#mc-rotate .ph{font-size:56px;animation:mcrot 2s infinite ease-in-out}@keyframes mcrot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}"+
+ "#mc-rotate button{font:700 14px system-ui;background:#2a5ae0;color:#fff;border:0;border-radius:8px;padding:9px 18px}";
+ document.head.appendChild(css);
+ if(!document.querySelector('meta[name="viewport"]')){var m=document.createElement("meta");m.name="viewport";m.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";document.head.appendChild(m)}
+ // ---- rotate hint (portrait) ----
+ var rot=document.createElement("div");rot.id="mc-rotate";rot.innerHTML='<div class="ph">📱</div><div>Rotate your phone sideways<br>for the best view</div><button>Play anyway</button>';document.body.appendChild(rot);
+ var dismissed=false;rot.querySelector("button").addEventListener("click",function(){dismissed=true;rot.style.display="none"});
+ function chkRot(){rot.style.display=(!dismissed&&innerHeight>innerWidth*1.05)?"flex":"none"}
+ addEventListener("resize",chkRot);addEventListener("orientationchange",function(){dismissed=false;setTimeout(chkRot,200)});chkRot();
+ // ---- synthetic input ----
+ var down={};
+ function kEvt(type,key){var code=key.length===1&&/[a-z]/i.test(key)?"Key"+key.toUpperCase():key===" "?"Space":key==="shift"?"ShiftLeft":key;var k=key==="shift"?"Shift":key;
+  var e=new KeyboardEvent(type,{key:k,code:code,bubbles:true,cancelable:true,shiftKey:key==="shift"});document.body.dispatchEvent(e)}
+ function kd(key){if(down[key])return;down[key]=1;kEvt("keydown",key)}
+ function ku(key){if(!down[key])return;down[key]=0;kEvt("keyup",key)}
+ var cv=document.querySelector("canvas"),last={x:innerWidth/2,y:innerHeight/2};
+ function mEvt(type,x,y,btn,target){var e=new MouseEvent(type,{clientX:x,clientY:y,button:btn,buttons:type==="mouseup"?0:(btn===2?2:1),bubbles:true,cancelable:true,view:window});(target||cv||document.body).dispatchEvent(e)}
+ // ---- joystick ----
+ var joyEl=null;
+ if(cfg.joy){
+  joyEl=document.createElement("div");joyEl.className="mc-joy";joyEl.innerHTML='<div class="mc-knob"></div>';document.body.appendChild(joyEl);
+  var knob=joyEl.firstChild,pid=null,J=cfg.joy,cur={};
+  function setKeys(want){for(var k in J){var key=J[k];if(want[k])kd(key);else ku(key)}}
+  function upd(e){var r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=r.width/2-8;if(l>m){dx=dx/l*m;dy=dy/l*m}knob.style.transform="translate("+dx+"px,"+dy+"px)";var t=m*.32;setKeys({left:dx<-t,right:dx>t,up:dy<-t,down:dy>t})}
+  joyEl.addEventListener("pointerdown",function(e){e.preventDefault();pid=e.pointerId;try{joyEl.setPointerCapture(pid)}catch(_){}upd(e)});
+  joyEl.addEventListener("pointermove",function(e){if(e.pointerId===pid)upd(e)});
+  var endJ=function(e){if(e.pointerId!==pid)return;pid=null;knob.style.transform="";setKeys({})};
+  joyEl.addEventListener("pointerup",endJ);joyEl.addEventListener("pointercancel",endJ);
+ }
+ // ---- buttons ----
+ var btns=[],list=cfg.buttons||[],size=cfg.size||(list.length>8?50:60),gap=8,rows=cfg.rows||3;
+ list.forEach(function(b,i){
+  var el=document.createElement("div");el.className="mc-btn";el.textContent=b.label||"";el.style.width=el.style.height=size+"px";
+  var col=Math.floor(i/rows),row=i%rows;el.style.right="calc(max(14px,env(safe-area-inset-right)) + "+(col*(size+gap))+"px)";el.style.bottom="calc(max(14px,env(safe-area-inset-bottom)) + "+(row*(size+gap))+"px)";
+  var key=function(){return typeof b.k==="function"?b.k():b.k},held=null;
+  el.addEventListener("pointerdown",function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add("on");
+   if(b.m!==undefined){mEvt("mousemove",last.x,last.y,0);mEvt("mousedown",last.x,last.y,b.m)}else{held=key();if(held)kd(held)}});
+  var up=function(e){el.classList.remove("on");if(b.m!==undefined){mEvt("mouseup",last.x,last.y,b.m)}else if(held){ku(held);held=null}};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  document.body.appendChild(el);btns.push({el:el,b:b})});
+ // ---- touch on canvas -> mouse (for games that only listen to mouse) ----
+ if(cfg.mouse&&cv){
+  var tid=null;
+  cv.addEventListener("touchstart",function(e){e.preventDefault();var t=e.changedTouches[0];tid=t.identifier;last={x:t.clientX,y:t.clientY};mEvt("mousemove",t.clientX,t.clientY,0);mEvt("mousedown",t.clientX,t.clientY,0)},{passive:false});
+  cv.addEventListener("touchmove",function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===tid){last={x:t.clientX,y:t.clientY};mEvt("mousemove",t.clientX,t.clientY,0)}}},{passive:false});
+  var te=function(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===tid){tid=null;mEvt("mouseup",t.clientX,t.clientY,0)}}};
+  cv.addEventListener("touchend",te);cv.addEventListener("touchcancel",te);
+ }
+ // ---- hide controls over menus; refresh dynamic button visibility ----
+ setInterval(function(){var menu=document.querySelector(cfg.hideWhen||"#ui.on"),hide=!!menu;
+  if(joyEl)joyEl.classList.toggle("mc-hide",hide);
+  btns.forEach(function(o){var v=!hide&&(!o.b.vis||o.b.vis());o.el.classList.toggle("mc-hide",!v)});
+  if(hide){for(var k in down)ku(k)}},250);
+})();
+</script><!-- End Mobile controls -->
+<!-- Hard toggle --><div id="hard-toggle" style="position:fixed;left:0;top:calc(50% + 34px);z-index:99998;font:700 12px system-ui,sans-serif;padding:8px 10px;border-radius:0 8px 8px 0;cursor:pointer;user-select:none;opacity:.9;color:#fff;background:#2a2f3a;border:1px solid #556;border-left:0"></div><script>(function(){var e=document.getElementById("hard-toggle");e.textContent=window.HARD?"\u2620 HARD: ON":"\u2694 HARD: OFF";if(window.HARD){e.style.background="#a01818";e.style.borderColor="#f55"}e.onclick=function(){if(!confirm((window.HARD?"Turn OFF":"Turn ON")+" Hard Mode? The game restarts and unsaved run progress is lost."))return;try{localStorage.setItem("dratenzo-hard-v1",window.HARD?"0":"1")}catch(x){}location.reload()};e.addEventListener("touchstart",function(ev){ev.stopPropagation()},{passive:true})})();</script><!-- End Hard toggle --></body></html>
