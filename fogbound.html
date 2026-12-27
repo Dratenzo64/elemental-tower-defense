@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en"><head><!-- Hard mode --><script>window.HARD=(function(){try{return localStorage.getItem("dratenzo-hard-v1")==="1"}catch(e){return false}})();</script><!-- End Hard mode --><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FOGBOUND</title>
+<style>
+  html,body{margin:0;height:100%;background:#030308;color:#f0eaff;font-family:system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:min(100vw,177vh);aspect-ratio:16/9}
+  canvas{width:100%;height:100%;display:block;background:#06070e;cursor:crosshair;touch-action:none}
+  #ui{position:absolute;inset:0;display:none;background:rgba(6,4,16,.9);overflow:auto}
+  #ui.on{display:flex}
+  .panel{width:min(720px,94%);padding:14px;text-align:center;box-sizing:border-box;margin:auto}
+  h1{font-size:54px;margin:0 0 6px;letter-spacing:7px;color:#ffd24a;text-shadow:0 0 22px #ff9a2a,0 0 4px #fff}
+  h2{margin:0 0 8px;color:#7ae8ff}
+  .muted{color:#a8a0c8;font-size:13px;line-height:1.5}
+  button{font:inherit;font-weight:700;color:#fff;background:#6a3ae0;border:0;border-radius:8px;padding:9px 20px;margin:4px;cursor:pointer;font-size:16px}
+  button.big{font-size:20px;padding:12px 34px;background:#e0702a}
+  .cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+  .card{width:200px;background:#1a1240;border:2px solid #5a3aa8;border-radius:10px;padding:12px;cursor:pointer;text-align:center;color:#fff}
+  .card:hover{border-color:#ffe27a;background:#2a1a60}
+  .card b{display:block;font-size:17px;color:#ffe27a;margin-bottom:6px} .card span{font-size:13px;color:#c8c0ee}
+.card{cursor:pointer;border:2px solid #555;border-radius:10px;padding:8px 10px;width:150px;text-align:left;background:rgba(255,255,255,.05)}.card.sel{background:rgba(255,255,255,.18)}.up{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08)}button:disabled{opacity:.4;cursor:default}h1{font-size:44px!important}.panel.wide{width:min(820px,96%);margin:0 auto}.up{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}button.sm{font-size:11px;padding:2px 8px;background:#3a4070}button:disabled{opacity:.4;cursor:default}h1{font-size:46px!important}h3{margin:10px 0 4px;color:#c07aff;text-align:left}</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><canvas id="c" width="960" height="540"></canvas><div id="ui"></div></div></div>
+<script>
+/* ===== Dratenzo wallet: ONE coin balance shared by every game (same-origin localStorage) ===== */
+const Wallet = (() => {
+  const KEY = "dratenzo-wallet-v1";
+  let mem = { coins: 0, m: {} }, loaded = false, pill = null, pop = null, popT = 0;
+  const read = () => { if (loaded) return mem; loaded = true; try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && typeof d.coins === "number") mem = { coins: d.coins, m: d.m || {} }; } } catch (e) {} return mem; };
+  const write = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+  const css = "position:fixed;left:8px;bottom:8px;z-index:2147483000;background:rgba(15,20,35,.82);color:#ffd54a;border:1px solid rgba(255,213,74,.5);border-radius:999px;padding:4px 12px;font:700 14px system-ui,sans-serif;pointer-events:none;box-shadow:0 0 10px rgba(255,213,74,.25)";
+  function mount() {
+    if (pill || !document.body) return;
+    pill = document.createElement("div"); pill.id = "wallet-pill"; pill.style.cssText = css;
+    pop = document.createElement("div"); pop.style.cssText = css.replace("bottom:8px", "bottom:44px") + ";opacity:0;transition:opacity .3s;color:#9affb0;border-color:rgba(154,255,176,.5)";
+    document.body.appendChild(pill); document.body.appendChild(pop); api.refresh();
+  }
+  const api = {
+    get() { return Math.floor(read().coins); },
+    set(n) { read(); mem.coins = Math.max(0, Math.floor(n) || 0); write(); api.refresh(); },
+    add(n) { api.set(api.get() + n); },
+    earn(n, why) { n = Math.floor(n); if (!(n > 0)) return; api.add(n); api.pop("+" + n + " 🪙" + (why ? " " + why : "")); },
+    floor(n) { if (api.get() < n) api.set(n); },
+    migrate(game, legacy) { read(); if (mem.m[game]) return; mem.m[game] = 1; mem.coins += Math.max(0, Math.floor(legacy) || 0); write(); },
+    bind(obj, prop, game) { api.migrate(game, obj[prop]); Object.defineProperty(obj, prop, { get: () => api.get(), set: v => api.set(v), enumerable: true, configurable: true }); api.refresh(); },
+    refresh() { if (pill) pill.textContent = "🪙 " + api.get(); },
+    pop(t) { if (!pop) return; pop.textContent = t; pop.style.opacity = 1; clearTimeout(popT); popT = setTimeout(() => { pop.style.opacity = 0; }, 1400); },
+  };
+  window.addEventListener("storage", e => { if (e.key === KEY) { loaded = false; api.refresh(); } });
+  if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+  return api;
+})();
+/* ===== end wallet ===== */
+
+const W=960,H=540,TS=24,CH=16,SAVE_KEY="fogbound-save-v2";
+const cv=document.getElementById("c"),ctx=cv.getContext("2d"),ui=document.getElementById("ui");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot,TAU=Math.PI*2;
+const TOUCH=("ontouchstart" in window)||(navigator.maxTouchPoints>0);
+function h2(x,y,s){let n=(x*374761393+y*668265263+s*1274126177)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296}
+function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=h2(xi,yi,s),b=h2(xi+1,yi,s),c=h2(xi,yi+1,s),d=h2(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const OBN=7,OBD=[55,100,150,210,280,360,450];
+const RAR=[{n:"Common",c:"#cfd3da",m:1},{n:"Uncommon",c:"#6aff9a",m:1.3},{n:"Rare",c:"#5aa8ff",m:1.7},{n:"Epic",c:"#c07aff",m:2.2},{n:"Legendary",c:"#ffb02a",m:3}];
+const WT={sword:{n:"Throwing Knife",dmg:14,cd:.45,spd:820,d:"fast throwing knife"},spear:{n:"Javelin",dmg:18,cd:.6,spd:900,pierce:1,d:"pierces through enemies"},axe:{n:"Hatchet",dmg:26,cd:.8,spd:600,d:"slow but heavy hit"},bow:{n:"Fan Knives",dmg:12,cd:.55,spd:780,n3:3,d:"throws three knives in a spread"},staff:{n:"Blast Knife",dmg:21,cd:.85,spd:520,splash:40,d:"explodes on impact"}};
+const AN=["Cloth Tunic","Leather Armor","Chain Mail","Plate Armor","Runed Plate"],WPFX=["Worn","Fine","Gleaming","Runed","Mythic"];
+const CRN=[{n:"Wooden Crate",c:"#b07a3a"},{n:"Iron Crate",c:"#9aa6b8"},{n:"Golden Crate",c:"#ffd24a"}];
+const defaultSave=()=>({seed:Math.floor(Math.random()*99999)+1,xp:0,lv:1,crates:[0,0,0],pot:1,items:[],eqW:{t:"w",k:"sword",r:0,dmg:14,n:"Rusty Throwing Knife",id:1},eqA:null,nid:2,ob:[0,0,0,0,0,0,0],clues:[],poi:{},spawned:{},exp:{},maxD:0,hint:-1,won:false,time:0,camps:[{tx:0,ty:0}],px:3*TS,py:0,last:""});
+let S=defaultSave(),loaded=false;
+try{const r=JSON.parse(localStorage.getItem(SAVE_KEY));if(r&&r.seed){S=Object.assign(defaultSave(),r);loaded=true}}catch(e){}
+const save=()=>{try{S.px=P.x;S.py=P.y;localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- world ----------
+const chunks=new Map(),expl=new Map(),poiC=new Map();let OB=[],obChunk=new Map();
+const ckey=(cx,cy)=>(cx+32768)*65536+(cy+32768);
+function terrain(x,y){
+ const sd=S.seed;let e=(vn(x/40,y/40,sd+1)*.65+vn(x/15,y/15,sd+2)*.35)*2-1;const m=vn(x/28,y/28,sd+3),tp=vn(x/90,y/90,sd+4),d=hyp(x,y);
+ if(d<10)return 3;if(d<16&&e<-.2)e=-.1;
+ if(e<-.4)return 0;if(e<-.26)return 1;if(e<-.18)return 2;if(e>.68)return 6;if(e>.52)return 5;if(tp<.27)return 7;if(m>.58)return 4;return 3}
+function chunk(cx,cy){const k=ckey(cx,cy);let c=chunks.get(k);if(!c){c=new Uint8Array(256);for(let j=0;j<CH;j++)for(let i=0;i<CH;i++)c[j*CH+i]=terrain(cx*CH+i,cy*CH+j);chunks.set(k,c);if(chunks.size>1800){const f=chunks.keys().next().value;chunks.delete(f)}}return c}
+const tileAt=(x,y)=>{const cx=Math.floor(x/CH),cy=Math.floor(y/CH);return chunk(cx,cy)[(y-cy*CH)*CH+(x-cx*CH)]};
+const pass=t=>t!==0&&t!==6;
+const SPD=[0,.55,.9,1,.8,.85,0,.85];
+function isExp(x,y){const cx=Math.floor(x/CH),cy=Math.floor(y/CH),a=expl.get(ckey(cx,cy));return a?a[(y-cy*CH)*CH+(x-cx*CH)]:0}
+let expCount=0;
+function setExp(x,y){const cx=Math.floor(x/CH),cy=Math.floor(y/CH),k=ckey(cx,cy);let a=expl.get(k);if(!a){a=new Uint8Array(256);expl.set(k,a)}const i=(y-cy*CH)*CH+(x-cx*CH);if(!a[i]){a[i]=1;expCount++}}
+function packExp(){const o={};for(const [k,a] of expl){let s="";for(let i=0;i<256;i+=4)s+=(a[i]|a[i+1]<<1|a[i+2]<<2|a[i+3]<<3).toString(16);o[k]=s}return o}
+function unpackExp(o){expl.clear();expCount=0;for(const k in o){const a=new Uint8Array(256),s=o[k];for(let i=0;i<64;i++){const v=parseInt(s[i],16);for(let b=0;b<4;b++){a[i*4+b]=(v>>b)&1;if(a[i*4+b])expCount++}}expl.set(+k,a)}}
+function findPass(tx,ty,maxr){for(let r=0;r<=maxr;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const t=tileAt(tx+i,ty+j);if(pass(t)&&t!==1)return[tx+i,ty+j]}return[tx,ty]}
+function setupObelisks(){OB=[];obChunk.clear();for(let k=0;k<OBN;k++){const a=h2(k,7,S.seed+90)*TAU,t=findPass(Math.round(Math.cos(a)*OBD[k]),Math.round(Math.sin(a)*OBD[k]),12);OB.push({k,tx:t[0],ty:t[1]});obChunk.set(ckey(Math.floor(t[0]/CH),Math.floor(t[1]/CH)),k)}}
+function chunkPOI(cx,cy){
+ const k=ckey(cx,cy);if(poiC.has(k))return poiC.get(k);let p=null;
+ if(obChunk.has(k)){const o=OB[obChunk.get(k)];p={kind:"obelisk",tx:o.tx,ty:o.ty,k:o.k}}
+ else if(Math.hypot(cx*CH+8,cy*CH+8)>20){const r=h2(cx,cy,S.seed+50);let kind=null;if(r<.05)kind="tablet";else if(r<.08)kind="crate";else if(r<.105)kind="den";else if(r<.12)kind="shrine";
+  if(kind){const t=findPass(cx*CH+4+Math.floor(h2(cx,cy,S.seed+51)*8),cy*CH+4+Math.floor(h2(cx,cy,S.seed+52)*8),5);p={kind,tx:t[0],ty:t[1],id:k}}}
+ poiC.set(k,p);return p}
+const MT=[{n:"Slime",hp:24,atk:4,spd:30,rng:1.1*TS,col:"#6ad86a",gold:2,r:7},{n:"Wolf",hp:36,atk:6,spd:76,rng:1.1*TS,col:"#9a9aa8",gold:3,r:7},{n:"Skeleton",hp:55,atk:8,spd:42,rng:1.2*TS,col:"#e8e0c8",gold:4,r:7},{n:"Bone Archer",hp:42,atk:8,spd:40,rng:5*TS,col:"#d8d0b0",gold:5,r:7,ranged:true},{n:"Golem",hp:170,atk:15,spd:28,rng:1.4*TS,col:"#8a7a6a",gold:9,r:11},{n:"Wraith",hp:95,atk:12,spd:64,rng:1.5*TS,col:"#7a5aff",gold:8,r:8}];
+const LORE=[
+ "The first obelisk hums beneath your fingers. You remember a word you never learned: CARTOGRAPHER.",
+ "A voice in the stone: 'The fog is not weather. It is what the world looks like when no one is looking.'",
+ "Carved into the second spire: 'Your strength does not come from anywhere. It comes from the edge of what you have seen.'",
+ "The obelisk shows a map of everything you have explored. Beyond the border, the picture is blank. Not hidden. Unmade.",
+ "'Every tile you reveal was decided a moment before you arrived. Somebody is always drawing it ahead of you.'",
+ "The sixth spire is warm. You find your own camp drawn on it, and a lone figure walking into the fog — which is you.",
+ "The last obelisk opens like an eye. THE HOLLOW BEACON: a light that never made a world, only revealed one. You were never exploring the map. You were the lantern."
+];
+const TABLET=["An ancient slab, worn smooth by many hands. 'We walked until the ground forgot us.'","Scratched in the stone: 'Do not trust the quiet patches of grass. They are not empty. They are waiting.'","A tablet with a drawing of a lantern surrounded by shadows. 'One light. Many shadows.'","'The spires wake only for those who carry the light. Bring a blade. Bring patience.'","'I counted my steps for nine days. The count was different every time I looked.'","A cracked slab: 'When the fog thins, listen. The land hums when it is being drawn.'","'Seven spires. Seven guardians. One reader.'"];
+const compass=a=>{const d=["east","south-east","south","south-west","west","north-west","north","north-east"];return d[Math.round(((a%TAU+TAU)%TAU)/(TAU/8))%8]};
+// ---------- runtime ----------
+let mode="title",mon=[],proj=[],fx=[],floats=[],cam={x:0,y:0},P={x:3*TS,y:0,hp:100,cd:0,face:1,dash:0,dcd:0,trail:[],inv:0,dx:1,dy:0,hurt:9,swing:0,sa:0,stuck:0},t=0,shake=0,toast="",toastT=0,buff=0,dlgQ=[],lastSave=0,mouse={x:0,y:0},mdown=false,vis=null;
+const keys=new Set();
+const hardM=()=>HARD?1.5:1;
+const maxHp=()=>100+14*(S.lv-1),xpNeed=l=>Math.round(50*Math.pow(l,1.5));
+const armorDef=()=>S.eqA?S.eqA.def:0,armorRed=()=>armorDef()/(armorDef()+60);
+const wdmg=()=>S.eqW.dmg*(1+.05*(S.lv-1))*(buff>0?1.25:1);
+function startGame(fresh){
+ if(fresh){S=defaultSave()}
+ chunks.clear();poiC.clear();expl.clear();expCount=0;unpackExp(S.exp||{});setupObelisks();
+ mon=[];proj=[];fx=[];floats=[];const c=S.camps[0];P.x=fresh?(c.tx+3)*TS:S.px;P.y=fresh?c.ty*TS:S.py;if(!canStand(P.x,P.y)){P.x=(c.tx+3)*TS;P.y=c.ty*TS}
+ P.hp=maxHp();P.inv=1;P.hurt=9;P.dash=0;cam.x=P.x;cam.y=P.y;
+ mode="play";ui.classList.remove("on");toast=loaded&&!fresh?"Welcome back, Cartographer.":"Click to throw knives. Space dashes through enemies.";toastT=5;
+ if(fresh){dlg("FOGBOUND","You wake alone beside a cold camp at the edge of nothing. Fog presses in from every side, and you carry only a few throwing knives.\n\nWalk into the fog to reveal the world. Click to throw knives; press Space (or right-click) to dash-slash straight through enemies. Rarely you will find crates; keep them in your bag (I) and open them to find better gear.\n\nAncient tablets speak of seven obelisks...")}
+}
+function dlg(title,text,after){dlgQ.push({title,text,after});if(mode==="play")showDlg()}
+function showDlg(){const d=dlgQ[0];if(!d)return;mode="dialog";show(`<div class="panel"><h2>${d.title}</h2><p style="white-space:pre-wrap;font-size:16px;line-height:1.5">${d.text}</p><button class="big" data-a="dok">Continue</button></div>`)}
+function floatT(x,y,s,c){floats.push({x,y,t:1,s,c:c||"#fff"})}
+// ---------- items ----------
+const depthMul=()=>1+Math.hypot(P.x,P.y)/TS/60*.3;
+function rollRar(tier){const Wt=[[60,30,9,1,0],[25,40,25,9,1],[5,25,40,25,5]][tier];let r=Math.random()*100;for(let i=0;i<5;i++){if(r<Wt[i])return i;r-=Wt[i]}return 0}
+function mkWeapon(r){const ks=Object.keys(WT),k=ks[Math.floor(Math.random()*ks.length)],w=WT[k];return{t:"w",k,r,dmg:Math.max(1,Math.round(w.dmg*RAR[r].m*depthMul()*(.9+Math.random()*.2))),n:WPFX[r]+" "+w.n,id:S.nid++}}
+function mkArmor(r){return{t:"a",r,def:Math.max(1,Math.round((4+r*6)*(1+(depthMul()-1)*.8)*(.9+Math.random()*.2))),n:AN[r],id:S.nid++}}
+const itemTxt=it=>`<b style="color:${RAR[it.r].c}">${it.n}</b> (${RAR[it.r].n}, ${it.t==="w"?"dmg "+it.dmg:"def "+it.def})`;
+function openCrate(tier){
+ const got=[],mk=r=>{const it=Math.random()<.55?mkWeapon(r):mkArmor(r);S.items.push(it);got.push(itemTxt(it))};
+ mk(rollRar(tier));if(tier>=1&&Math.random()<.5)mk(Math.max(0,rollRar(tier)-1));if(tier===2&&Math.random()<.5)mk(Math.max(0,rollRar(tier)-1));
+ const p=1+Math.floor(Math.random()*(tier+2));S.pot+=p;got.push(p+" potion"+(p>1?"s":""));
+ const xp=[10,30,80][tier]*S.lv;gainXp(xp);got.push(xp+" xp");
+ S.last="Opened "+(tier===1?"an ":"a ")+CRN[tier].n+": "+got.join(", ");save()}
+function gainXp(n){S.xp+=n;while(S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;P.hp=maxHp();toast="LEVEL UP! You are level "+S.lv;toastT=3;floatT(P.x,P.y-26,"LEVEL "+S.lv,"#7affea")}}
+function usePot(){if(S.pot<=0){toast="No potions left";toastT=1.5;return false}if(P.hp>=maxHp()){toast="Already at full health";toastT=1.5;return false}S.pot--;P.hp=Math.min(maxHp(),P.hp+maxHp()*.6);floatT(P.x,P.y-18,"+HP","#6aff9a");return true}
+// ---------- movement ----------
+function canStand(x,y){return pass(tileAt(Math.floor(x/TS),Math.floor(y/TS)))}
+function moveU(u,dx,dy,sp,dt){
+ const l=hyp(dx,dy);if(l<.01)return;let vx=dx/l,vy=dy/l;
+ if(u.dv>0){u.dv-=dt;vx=u.dvx;vy=u.dvy}
+ const tl=SPD[tileAt(Math.floor(u.x/TS),Math.floor(u.y/TS))]||1,s=sp*tl*dt;
+ const nx=u.x+vx*s,ny=u.y+vy*s;let moved=false;
+ if(canStand(nx,ny)){u.x=nx;u.y=ny;moved=true}else if(canStand(nx,u.y)){u.x=nx;moved=true}else if(canStand(u.x,ny)){u.y=ny;moved=true}
+ if(!moved||hyp(vx*s,vy*s)<.01){u.stuck+=dt}else u.stuck=Math.max(0,u.stuck-dt*.5);
+ if(u.stuck>.6&&u.dv<=0){const side=Math.random()<.5?1:-1;u.dvx=-vy*side*.9+vx*.2;u.dvy=vx*side*.9+vy*.2;u.dv=rnd(.8,1.6);u.stuck=0}
+ u.face=vx>=0?1:-1;
+}
+function movePl(dx,dy,sp,dt){const tl=SPD[tileAt(Math.floor(P.x/TS),Math.floor(P.y/TS))]||1,s=sp*(P.dash>0?1:tl)*dt,nx=P.x+dx*s,ny=P.y+dy*s;if(canStand(nx,ny)){P.x=nx;P.y=ny}else if(canStand(nx,P.y))P.x=nx;else if(canStand(P.x,ny))P.y=ny}
+// ---------- combat ----------
+function nearestMon(x,y,r){let b=null,bd=r*r;for(const m of mon){if(m.dead)continue;const d=(m.x-x)*(m.x-x)+(m.y-y)*(m.y-y);if(d<bd){bd=d;b=m}}return b}
+function addMon(i,x,y,o){const T=MT[i],dang=Math.hypot(x,y)/TS/60,sc=(1+dang*.45)*hardM();const m=Object.assign({i,T,x,y,hx:x,hy:y,hp:T.hp*sc,max:T.hp*sc,atk:T.atk*(1+dang*.25)*(HARD?1.3:1),cd:rnd(0,1),stuck:0,dv:0,dvx:0,dvy:0,face:1,wt:0,wx:x,wy:y,hit:0},o||{});m.max=m.hp;mon.push(m);return m}
+function spawnChunkMon(cx,cy){
+ const k=ckey(cx,cy);if(S.spawned[k])return;S.spawned[k]=1;
+ const cdist=Math.hypot(cx*CH+8,cy*CH+8);if(cdist<18)return;const dang=cdist/60,r=h2(cx,cy,S.seed+60),n=Math.min(4,Math.floor(r*(2+dang*.4)));
+ for(let q=0;q<n;q++){const tx=cx*CH+Math.floor(rnd(1,15)),ty=cy*CH+Math.floor(rnd(1,15));if(!pass(tileAt(tx,ty)))continue;
+  const tier=Math.min(5,Math.floor(Math.random()*(1.6+dang*.9)));addMon(tier,(tx+.5)*TS,(ty+.5)*TS)}
+}
+function killMon(m){m.dead=true;const xp=Math.round((m.T.gold*3+m.max*.12)*(HARD?1.2:1));if(!m.boss){gainXp(xp);floatT(m.x,m.y-12,"+"+xp+" xp","#7affea")}
+ for(let i=0;i<8;i++)fx.push({x:m.x,y:m.y,vx:rnd(-60,60),vy:rnd(-60,60),t:.5,c:m.T.col});
+ if(!m.boss){const d=hyp(m.x,m.y)/TS,tier=d>220?2:d>90?1:0;
+  if(Math.random()<(HARD?.012:.018)){S.crates[tier]++;toast="The "+m.T.n+" dropped a "+CRN[tier].n+"! Open it from your bag (I).";toastT=4}
+  else if(Math.random()<.12){S.pot++;floatT(m.x,m.y-26,"+potion","#ff8aa0")}}
+ if(m.den){const left=mon.filter(o=>!o.dead&&o.den===m.den).length;if(left===0){floatT(m.x,m.y-26,"DEN CLEARED","#6aff9a");if(Math.random()<.4){S.crates[0]++;toast="The den hid a Wooden Crate!";toastT=3}else{S.pot+=2;toast="Den cleared: +2 potions";toastT=3}save()}}
+ if(m.boss){S.ob[m.k]=1;S.hint=-1;Wallet.earn(25+m.k*15,"obelisk");gainXp(200+m.k*150);S.crates[m.k>=3?2:1]++;shake=.8;const k=m.k;
+  dlg("OBELISK "+(k+1)+" AWAKENS",LORE[k]+"\n\nThe Guardian dissolves and leaves a "+CRN[k>=3?2:1].n+" behind."+(k<OBN-1?"":"\n\nThe fog parts for a moment. Far away, something starts drawing the world again. It is waiting for you to keep walking."),()=>{if(S.ob.every(x=>x)){S.won=true;dlg("THE HOLLOW BEACON","All seven spires burn with the same white light. You finally understand: the monsters were the parts of you that wanted you to stop. The world is infinite because curiosity is.\n\nThe map is yours to keep exploring.")}});save()}
+}
+function hitMon(m,d){m.hp-=d;m.hit=.12;floatT(m.x,m.y-14,Math.round(d),"#fff");if(m.hp<=0&&!m.dead)killMon(m)}
+function hurtP(d){if(P.inv>0||mode!=="play")return;d*=1-armorRed();P.hp-=d;P.inv=.45;P.hurt=0;shake=Math.max(shake,.2);floatT(P.x,P.y-16,Math.round(d),"#ff6a6a");if(P.hp<=0)die()}
+function die(){toast="You were knocked out. You wake at camp.";toastT=4;const c=S.camps[0];P.x=(c.tx+2)*TS;P.y=c.ty*TS;P.hp=maxHp();P.inv=2;S.xp=Math.floor(S.xp*.8);mon=mon.filter(m=>!m.boss);for(const p of poiC.values())if(p&&p.kind==="obelisk")p.spawned=false;proj=[];cam.x=P.x;cam.y=P.y;save()}
+function attack(tx,ty){
+ const w=WT[S.eqW.k],a0=Math.atan2(ty-P.y,tx-P.x),dm=wdmg(),n=w.n3||1;P.cd=w.cd;P.swing=.12;P.sa=a0;P.face=Math.cos(a0)>=0?1:-1;
+ for(let q=0;q<n;q++){const a=a0+(q-(n-1)/2)*.22;proj.push({x:P.x+Math.cos(a)*14,y:P.y+Math.sin(a)*14,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,d:dm*(n>1?.6:1),team:0,life:1.1,splash:w.splash||0,c:RAR[S.eqW.r].c,knife:1,pierce:w.pierce,hit:new Set()})}
+}
+function dashNow(){
+ if(mode!=="play"||P.dcd>0||P.dash>0)return;
+ const kx=(keys.has("d")?1:0)-(keys.has("a")?1:0),ky=(keys.has("s")?1:0)-(keys.has("w")?1:0);let a;
+ if(TOUCH&&(kx||ky))a=Math.atan2(ky,kx);else if(TOUCH)a=P.face>0?0:Math.PI;else a=Math.atan2(mouse.y+cam.y-H/2-P.y,mouse.x+cam.x-W/2-P.x);
+ P.dx=Math.cos(a);P.dy=Math.sin(a);P.dash=.13;P.dcd=1.8;P.inv=Math.max(P.inv,.3);P.hit=new Set();P.face=P.dx>=0?1:-1;shake=Math.max(shake,.08)}
+// ---------- update ----------
+function update(dt){
+ if(mode!=="play")return;
+ t+=dt;S.time+=dt;shake=Math.max(0,shake-dt);toastT-=dt;buff=Math.max(0,buff-dt);P.cd-=dt;P.dcd-=dt;P.inv=Math.max(0,P.inv-dt);P.trail.forEach(q=>q.t-=dt);P.trail=P.trail.filter(q=>q.t>0);P.hurt+=dt;P.swing=Math.max(0,P.swing-dt);
+ const camps=S.camps;
+ const kx=(keys.has("d")||keys.has("arrowright")?1:0)-(keys.has("a")||keys.has("arrowleft")?1:0),ky=(keys.has("s")||keys.has("arrowdown")?1:0)-(keys.has("w")||keys.has("arrowup")?1:0);
+ if(P.dash>0){P.dash-=dt;const n=Math.max(1,Math.ceil(1770*dt/10));for(let q=0;q<n;q++){movePl(P.dx,P.dy,1770/n,dt);for(const m of mon)if(!m.dead&&!P.hit.has(m)&&hyp(m.x-P.x,m.y-P.y)<m.T.r+22){P.hit.add(m);hitMon(m,wdmg()*(m.boss?1.5:2.5));shake=Math.max(shake,.12)}}P.trail.push({x:P.x,y:P.y,t:.25})}
+ else if(kx||ky){const l=hyp(kx,ky);P.dx=kx/l;P.dy=ky/l;movePl(P.dx,P.dy,120,dt);if(!mdown)P.face=kx?kx:P.face}
+ const wx=mouse.x+cam.x-W/2,wy=mouse.y+cam.y-H/2;
+ if((mdown||keys.has("k"))&&P.cd<=0&&P.dash<=0){let tx,ty;if(mdown){tx=wx;ty=wy}else{const m=nearestMon(P.x,P.y,9*TS);if(m){tx=m.x;ty=m.y}else{tx=P.x+P.face*50;ty=P.y}}attack(tx,ty)}
+ cam.x+=(P.x-cam.x)*Math.min(1,dt*7);cam.y+=(P.y-cam.y)*Math.min(1,dt*7);
+ // heal
+ if(P.hurt>5)P.hp=Math.min(maxHp(),P.hp+2.5*dt);
+ for(const c of camps)if(hyp(P.x-c.tx*TS,P.y-c.ty*TS)<TS*3){P.hp=Math.min(maxHp(),P.hp+16*dt);break}
+ // chunk monsters
+ const pcx=Math.floor(P.x/TS/CH),pcy=Math.floor(P.y/TS/CH);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)spawnChunkMon(pcx+i,pcy+j);
+ // monsters
+ for(const m of mon){
+  if(m.dead){continue}m.cd-=dt;m.hit=Math.max(0,m.hit-dt);
+  if(m.slam>0){m.slam-=dt;if(m.slam<=0){shake=.5;fx.push({x:m.x,y:m.y,vx:0,vy:0,t:.5,c:"#ff5a5a",ring:1,r:TS*2.4});if(hyp(P.x-m.x,P.y-m.y)<TS*2.4)hurtP(m.atk*1.6)}continue}
+  const d=hyp(P.x-m.x,P.y-m.y);
+  if(d<(m.boss?9:m.T.r)*TS){m.face=P.x>=m.x?1:-1;
+   if(d<=m.T.rng){if(m.cd<=0){m.cd=m.boss?1.1:(m.T.ranged?1.3:.9);if(m.T.ranged){const a=Math.atan2(P.y-m.y,P.x-m.x);proj.push({x:m.x,y:m.y,vx:Math.cos(a)*200,vy:Math.sin(a)*200,d:m.atk,team:1,life:1.5,splash:0,c:"#e8e0c8"})}else hurtP(m.atk);if(m.boss&&Math.random()<.22){m.slam=.7}}}
+   else if(hyp(m.x-m.hx,m.y-m.hy)<12*TS||m.boss)moveU(m,P.x-m.x,P.y-m.y,m.T.spd*(m.boss?1:1.12),dt)}
+  else{m.wt-=dt;if(m.wt<=0){m.wt=rnd(1.5,4);m.wx=m.hx+rnd(-3,3)*TS;m.wy=m.hy+rnd(-3,3)*TS}if(hyp(m.wx-m.x,m.wy-m.y)>6)moveU(m,m.wx-m.x,m.wy-m.y,m.T.spd*.5,dt)}
+ }
+ mon=mon.filter(m=>!m.dead);
+ if(Math.floor(t)!==Math.floor(t-dt)){mon=mon.filter(m=>{if(m.boss||m.den)return true;if(hyp(P.x-m.x,P.y-m.y)<42*TS)return true;delete S.spawned[ckey(Math.floor(m.hx/TS/CH),Math.floor(m.hy/TS/CH))];return false})}
+ // projectiles
+ for(let i=proj.length-1;i>=0;i--){const p=proj[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;let rm=p.life<=0||!canStand(p.x,p.y)&&p.team===0&&false;
+  if(!rm){if(p.team===0){for(const m of mon){if(!m.dead&&!(p.hit&&p.hit.has(m))&&hyp(m.x-p.x,m.y-p.y)<m.T.r+4+hyp(p.vx,p.vy)*dt*.5){if(p.splash){for(const o of mon)if(!o.dead&&hyp(o.x-p.x,o.y-p.y)<p.splash)hitMon(o,p.d*.8);fx.push({x:p.x,y:p.y,vx:0,vy:0,t:.35,c:p.c,ring:1,r:p.splash})}else hitMon(m,p.d);if(p.pierce){p.hit.add(m);continue}rm=true;break}}}
+   else if(hyp(P.x-p.x,P.y-p.y)<9){hurtP(p.d);rm=true}}
+  if(rm)proj.splice(i,1)}
+ // reveal + poi
+ const R=8;{const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)if(i*i+j*j<=R*R+1)setExp(tx+i,ty+j)}
+ for(const c of camps)for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)if(i*i+j*j<=38)setExp(c.tx+i,c.ty+j);
+ const md=hyp(P.x,P.y)/TS;if(md>S.maxD)S.maxD=md;
+ poiCheck();
+ for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t-=dt;f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt;if(f.t<=0)fx.splice(i,1)}
+ for(let i=floats.length-1;i>=0;i--){floats[i].t-=dt;floats[i].y-=20*dt;if(floats[i].t<=0)floats.splice(i,1)}
+ if(t-lastSave>8){lastSave=t;S.exp=packExp();save()}
+}
+function poiCheck(){
+ const cx=Math.floor(P.x/TS/CH),cy=Math.floor(P.y/TS/CH);
+ for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const p=chunkPOI(cx+i,cy+j);if(!p)continue;const px=(p.tx+.5)*TS,py=(p.ty+.5)*TS,d=hyp(px-P.x,py-P.y),key=p.kind==="obelisk"?"o"+p.k:p.id;
+  if(p.kind==="obelisk"){if(S.ob[p.k]||p.spawned)continue;if(d<9*TS){p.spawned=true;const bm=addMon(4,px,py,{boss:true,k:p.k,gold:0,T:Object.assign({},MT[4],{n:"Guardian",hp:420+p.k*300,atk:14+p.k*3,spd:44,rng:1.6*TS,r:12,col:"#ffd24a",gold:0})});bm.hp=bm.max=(300+p.k*260)*hardM();bm.atk=(12+p.k*2.6)*(HARD?1.3:1);toast="The obelisk's Guardian wakes!";toastT=4;shake=.5}}
+  else if(S.poi[key])continue;
+  else if(p.kind==="den"){if(d<8*TS){S.poi[key]=1;const n=3+Math.floor(Math.random()*3+hyp(px,py)/TS/120);for(let q=0;q<n;q++)addMon(Math.min(5,Math.floor(rnd(0,2+hyp(px,py)/TS/80))),px+rnd(-40,40),py+rnd(-40,40),{den:key});toast="A monster den!";toastT=3}}
+  else if(d<1.8*TS){S.poi[key]=1;
+   if(p.kind==="crate"){const dd=hyp(px,py)/TS;let tier=dd>220?2:dd>90?1:0;if(h2(p.tx,p.ty,7)<.15&&tier<2)tier++;S.crates[tier]++;floatT(px,py-16,"+"+CRN[tier].n,CRN[tier].c);toast="You found a "+CRN[tier].n+"! Open it from your bag (I).";toastT=4}
+   else if(p.kind==="shrine"){P.hp=maxHp();buff=60;toast="The shrine restores you and empowers your attacks for 60s!";toastT=4}
+   else if(p.kind==="tablet"){const nk=S.ob.findIndex(x=>!x);const txt=TABLET[Math.floor(h2(p.tx,p.ty,5)*TABLET.length)];
+    if(nk>=0){S.hint=nk;const o=OB[nk],a=Math.atan2(o.ty-p.ty,o.tx-p.tx),dist=Math.round(Math.hypot(o.tx-p.tx,o.ty-p.ty)/10)*10;S.clues.push(txt+" — Obelisk "+(nk+1)+" lies about "+dist+" steps "+compass(a)+" of here.");dlg("ANCIENT TABLET",txt+"\n\nThe carvings point the way: Obelisk "+(nk+1)+" lies about "+dist+" steps to the "+compass(a)+". Your compass now points to it.")}
+    else dlg("ANCIENT TABLET",txt)}
+   save()}
+ }
+}
+
+// ---------- rendering ----------
+const TC=["#1a3a6a","#3a78b8","#d8c88a","#4a9a3a","#2f7a2f","#7a8a5a","#6a6a72","#e8f0f8"];
+function draw(){
+ ctx.save();if(shake>0)ctx.translate(rnd(-1,1)*shake*10,rnd(-1,1)*shake*10);
+ ctx.fillStyle="#06070e";ctx.fillRect(-20,-20,W+40,H+40);
+ const vx0=Math.floor((cam.x-W/2)/TS)-1,vy0=Math.floor((cam.y-H/2)/TS)-1,vw=Math.ceil(W/TS)+3,vh=Math.ceil(H/TS)+3;
+ const ox=Math.round(W/2-cam.x),oy=Math.round(H/2-cam.y);
+ // visibility grid
+ if(!vis||vis.length!==vw*vh)vis=new Uint8Array(vw*vh);else vis.fill(0);
+ const R=8;
+ const mark=(wx,wy,r)=>{const tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(i*i+j*j>r*r+1)continue;const gx=tx+i-vx0,gy=ty+j-vy0;if(gx>=0&&gx<vw&&gy>=0&&gy<vh)vis[gy*vw+gx]=1}};
+ mark(P.x,P.y,R);for(const c of S.camps)mark(c.tx*TS,c.ty*TS,6);
+ for(let j=0;j<vh;j++)for(let i=0;i<vw;i++){
+  const tx=vx0+i,ty=vy0+j,x=tx*TS+ox,y=ty*TS+oy;
+  if(!isExp(tx,ty)){continue}
+  const tp=tileAt(tx,ty),hv=h2(tx,ty,9);
+  ctx.fillStyle=TC[tp];ctx.fillRect(x,y,TS,TS);
+  ctx.fillStyle="rgba(0,0,0,"+(.05+hv*.08)+")";ctx.fillRect(x+(hv*14|0),y+((hv*97%1)*14|0),5,3);
+  if(tp===4){ctx.fillStyle="#1a5a1a";ctx.beginPath();ctx.arc(x+12,y+11,9,0,TAU);ctx.fill();ctx.fillStyle="#3a9a3a";ctx.beginPath();ctx.arc(x+9,y+8,5,0,TAU);ctx.fill();ctx.fillStyle="#5a3a1a";ctx.fillRect(x+10,y+17,4,5)}
+  else if(tp===6){ctx.fillStyle="#4a4a52";ctx.beginPath();ctx.moveTo(x,y+TS);ctx.lineTo(x+12,y+2);ctx.lineTo(x+TS,y+TS);ctx.fill();ctx.fillStyle="#e8e8f0";ctx.beginPath();ctx.moveTo(x+8,y+9);ctx.lineTo(x+12,y+2);ctx.lineTo(x+16,y+9);ctx.fill()}
+  else if(tp===5){ctx.fillStyle="#5a6a44";ctx.fillRect(x+4,y+10,8,8)}
+  else if(tp===3&&hv>.82){ctx.fillStyle="#2f7a2f";ctx.fillRect(x+6,y+10,2,5);ctx.fillRect(x+10,y+8,2,7)}
+  else if(tp===1||tp===0){ctx.fillStyle="rgba(255,255,255,.12)";ctx.fillRect(x+3+((t*10+tx*5)%12|0),y+8,8,2)}
+  if(!vis[j*vw+i]){ctx.fillStyle="rgba(5,6,16,.55)";ctx.fillRect(x,y,TS,TS)}
+ }
+ ctx.translate(ox,oy);
+ // camps
+ for(const c of S.camps){const x=c.tx*TS+TS/2,y=c.ty*TS+TS/2;ctx.fillStyle="rgba(255,226,122,.08)";ctx.beginPath();ctx.arc(x,y,TS*3,0,TAU);ctx.fill();ctx.fillStyle="#8a5a2a";ctx.beginPath();ctx.moveTo(x-12,y+10);ctx.lineTo(x,y-12);ctx.lineTo(x+12,y+10);ctx.fill();ctx.fillStyle="#ffb02a";ctx.beginPath();ctx.arc(x+14,y+8,4+Math.sin(t*10)*1,0,TAU);ctx.fill()}
+ // POIs
+ const cx0=Math.floor(vx0/CH),cx1=Math.floor((vx0+vw)/CH),cy0=Math.floor(vy0/CH),cy1=Math.floor((vy0+vh)/CH);
+ for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){const p=chunkPOI(cx,cy);if(!p||!isExp(p.tx,p.ty))continue;const x=p.tx*TS+TS/2,y=p.ty*TS+TS/2,key=p.kind==="obelisk"?"o"+p.k:p.id,done=p.kind==="obelisk"?S.ob[p.k]:S.poi[key];
+  if(p.kind==="obelisk"){ctx.shadowColor=done?"#fff":"#7a5aff";ctx.shadowBlur=done?24:10;ctx.fillStyle=done?"#f0f0ff":"#2a2a4a";ctx.beginPath();ctx.moveTo(x-9,y+11);ctx.lineTo(x-5,y-30);ctx.lineTo(x,y-38);ctx.lineTo(x+5,y-30);ctx.lineTo(x+9,y+11);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=done?"#7affea":"#7a5aff";ctx.fillRect(x-2,y-22,4,10)}
+  else if(p.kind==="tablet"){ctx.fillStyle=done?"#6a6a70":"#b8b8c0";ctx.fillRect(x-7,y-12,14,20);ctx.fillStyle="#555";ctx.fillRect(x-4,y-8,8,2);ctx.fillRect(x-4,y-4,8,2);if(!done){ctx.fillStyle="#ffe27a";ctx.fillText("?",x-3,y-16)}}
+  else if(p.kind==="crate"){if(!done){ctx.fillStyle="#8a5a2a";ctx.fillRect(x-9,y-8,18,16);ctx.strokeStyle="#ffd24a";ctx.lineWidth=2;ctx.strokeRect(x-9,y-8,18,16);ctx.beginPath();ctx.moveTo(x-9,y-8);ctx.lineTo(x+9,y+8);ctx.moveTo(x+9,y-8);ctx.lineTo(x-9,y+8);ctx.stroke();ctx.shadowColor="#ffd24a";ctx.shadowBlur=10;ctx.fillStyle="#ffd24a";ctx.fillRect(x-2,y-2,4,4);ctx.shadowBlur=0}}
+  else if(p.kind==="shrine"){ctx.fillStyle=done?"#555":"#7affea";ctx.shadowColor="#7affea";ctx.shadowBlur=done?0:14;ctx.beginPath();ctx.arc(x,y-4,7,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#6a6a70";ctx.fillRect(x-10,y+4,20,4)}
+  else if(p.kind==="den"){ctx.fillStyle="#2a1a1a";ctx.beginPath();ctx.ellipse(x,y,13,9,0,0,TAU);ctx.fill();ctx.fillStyle=done?"#555":"#e83a3a";ctx.fillRect(x-4,y-3,3,3);ctx.fillRect(x+2,y-3,3,3)}
+ }
+ const isVis=(x,y)=>{const gx=Math.floor(x/TS)-vx0,gy=Math.floor(y/TS)-vy0;return gx>=0&&gx<vw&&gy>=0&&gy<vh&&vis[gy*vw+gx]};
+ // units
+ const drawU=(u,col,r)=>{ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(u.x,u.y+r*.8,r,r*.4,0,0,TAU);ctx.fill();ctx.fillStyle=u.hit>0?"#fff":col;ctx.beginPath();ctx.arc(u.x,u.y,r,0,TAU);ctx.fill();ctx.fillStyle="#111";ctx.fillRect(u.x+u.face*r*.3-1,u.y-r*.3,2,2)};
+ for(const m of mon){if(m.dead||!isVis(m.x,m.y))continue;drawU(m,m.T.col,m.boss?15:m.T.r*.85);if(m.slam>0){ctx.strokeStyle="rgba(255,80,80,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(m.x,m.y,TS*2.4*(1-m.slam/.7),0,TAU);ctx.stroke()}
+  const w=m.boss?40:20;ctx.fillStyle="#000a";ctx.fillRect(m.x-w/2,m.y-(m.boss?24:16),w,4);ctx.fillStyle=m.boss?"#ffd24a":"#e8484a";ctx.fillRect(m.x-w/2,m.y-(m.boss?24:16),w*Math.max(0,m.hp/m.max),4)}
+ for(const q of P.trail||[]){ctx.globalAlpha=Math.max(0,q.t*3);ctx.fillStyle="#b08aff";ctx.beginPath();ctx.arc(q.x,q.y,9,0,7);ctx.fill()}ctx.globalAlpha=1;
+ {ctx.globalAlpha=P.inv>0&&Math.floor(P.inv*16)%2?.35:1;
+  const ang=Math.atan2(mouse.y+cam.y-H/2-P.y,mouse.x+cam.x-W/2-P.x),fa=TOUCH?(P.face>0?0:Math.PI):ang;
+  ctx.fillStyle="#fff";ctx.shadowColor="#9ab8ff";ctx.shadowBlur=16;ctx.beginPath();ctx.arc(P.x,P.y,9,0,7);ctx.fill();ctx.shadowBlur=0;
+  if(S.eqA){ctx.strokeStyle=RAR[S.eqA.r].c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x,P.y,12,0,7);ctx.stroke()}
+  ctx.strokeStyle="#7ab0ff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(P.x,P.y);ctx.lineTo(P.x+Math.cos(fa)*19,P.y+Math.sin(fa)*19);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=1;
+  if(P.dcd>0){ctx.strokeStyle="rgba(176,138,255,.8)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(P.x,P.y,16,-Math.PI/2,-Math.PI/2+6.283*(1-P.dcd/1.8));ctx.stroke();ctx.lineWidth=1}}
+ if(P.hp<maxHp()){ctx.fillStyle="#000a";ctx.fillRect(P.x-12,P.y-16,24,3);ctx.fillStyle="#6aff9a";ctx.fillRect(P.x-12,P.y-16,24*P.hp/maxHp(),3)}
+ for(const p of proj){if(p.knife){ctx.strokeStyle=p.c;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,TAU);ctx.fill();continue}ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=6;ctx.beginPath();ctx.arc(p.x,p.y,3,0,TAU);ctx.fill();ctx.shadowBlur=0}
+ for(const f of fx){ctx.globalAlpha=Math.max(0,f.t*2);if(f.arc){ctx.strokeStyle=f.c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,f.reach*.85,f.a-f.w/2,f.a+f.w/2);ctx.stroke()}else if(f.ring){ctx.strokeStyle=f.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t),0,TAU);ctx.stroke()}else{ctx.fillStyle=f.c;ctx.fillRect(f.x-2,f.y-2,4,4)}ctx.globalAlpha=1}
+ for(const f of floats){ctx.globalAlpha=Math.min(1,f.t*1.5);ctx.fillStyle=f.c;ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText(f.s,f.x,f.y);ctx.globalAlpha=1}
+ ctx.restore();
+ // fog vignette
+ const gv=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.9);gv.addColorStop(0,"rgba(0,0,0,0)");gv.addColorStop(1,"rgba(0,0,0,.5)");ctx.fillStyle=gv;ctx.fillRect(0,0,W,H);
+ hud();
+}
+function hud(){
+ ctx.textAlign="left";ctx.fillStyle="#000b";ctx.fillRect(0,0,W,34);
+ const mh=maxHp();ctx.fillStyle="#400";ctx.fillRect(10,6,190,12);ctx.fillStyle=P.hp/mh<.3?"#ff4a4a":"#e8484a";ctx.fillRect(10,6,190*Math.max(0,P.hp/mh),12);ctx.strokeStyle="#fff6";ctx.strokeRect(10,6,190,12);
+ ctx.font="bold 10px system-ui";ctx.fillStyle="#fff";ctx.fillText(Math.ceil(P.hp)+" / "+mh,16,16);
+ ctx.fillStyle="#024";ctx.fillRect(10,21,190,7);ctx.fillStyle="#7affea";ctx.fillRect(10,21,190*Math.min(1,S.xp/xpNeed(S.lv)),7);
+ ctx.font="bold 13px system-ui";ctx.fillStyle="#ffd24a";ctx.fillText("Lv "+S.lv,208,19);
+ const wc=RAR[S.eqW.r].c;ctx.fillStyle=wc;ctx.fillText(S.eqW.n+" ("+Math.round(wdmg())+")",254,19);
+ ctx.fillStyle="#ff8aa0";ctx.fillText("♥ "+S.pot,470,19);ctx.fillStyle="#ffd24a";ctx.fillText("▣ "+(S.crates[0]+S.crates[1]+S.crates[2]),520,19);
+ ctx.fillStyle="#123";ctx.fillRect(10,29,190,3);ctx.fillStyle="#9fe6ff";ctx.fillRect(10,29,190*Math.max(0,Math.min(1,1-P.dcd/1.8)),3);ctx.fillStyle="#9fe6ff";ctx.fillText("Explored "+expCount.toLocaleString(),575,19);ctx.fillText("Far "+Math.round(S.maxD),710,19);ctx.fillStyle="#c07aff";ctx.fillText("Obelisks "+S.ob.filter(x=>x).length+"/7"+(HARD?" ☠":""),775,19);
+ if(buff>0){ctx.fillStyle="#7affea";ctx.fillText("EMPOWERED "+Math.ceil(buff)+"s",W-135,50)}
+ if(S.hint>=0&&!S.ob[S.hint]){const o=OB[S.hint],a=Math.atan2((o.ty+.5)*TS-P.y,(o.tx+.5)*TS-P.x),d=Math.round(hyp((o.tx+.5)*TS-P.x,(o.ty+.5)*TS-P.y)/TS);
+  ctx.save();ctx.translate(W-60,90);ctx.fillStyle="#000a";ctx.beginPath();ctx.arc(0,0,30,0,TAU);ctx.fill();ctx.strokeStyle="#7a5aff";ctx.stroke();ctx.rotate(a);ctx.fillStyle="#ffe27a";ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-10,-9);ctx.lineTo(-4,0);ctx.lineTo(-10,9);ctx.fill();ctx.restore();ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="11px system-ui";ctx.fillText("Obelisk "+(S.hint+1)+": "+d+" steps",W-60,132)}
+ const MX=W-130,MY=H-130,MR=60;ctx.textAlign="left";ctx.fillStyle="#000a";ctx.fillRect(MX-4,MY-4,128,128);
+ const ctx0=Math.floor(P.x/TS),cty0=Math.floor(P.y/TS);
+ for(let j=-MR;j<MR;j++)for(let i=-MR;i<MR;i++){const tx=ctx0+i,ty=cty0+j;if(!isExp(tx,ty))continue;ctx.fillStyle=TC[tileAt(tx,ty)];ctx.fillRect(MX+(i+MR),MY+(j+MR),1,1)}
+ ctx.fillStyle="#fff";ctx.fillRect(MX+MR-1,MY+MR-1,3,3);
+ ctx.fillStyle="#ffb02a";for(const c of S.camps){const i=c.tx-ctx0,j=c.ty-cty0;if(Math.abs(i)<MR&&Math.abs(j)<MR)ctx.fillRect(MX+i+MR-1,MY+j+MR-1,3,3)}
+ ctx.strokeStyle="rgba(255,255,255,.4)";ctx.strokeRect(MX-4,MY-4,128,128);
+ ctx.fillStyle="#000a";ctx.fillRect(0,H-26,W-140,26);ctx.fillStyle="#cfe";ctx.font="12px system-ui";ctx.fillText("WASD move · Click: throw knife · Space/Shift/right-click: dash-slash · I bag · Q potion · J journal",8,H-9);
+ if(toastT>0){ctx.textAlign="center";ctx.globalAlpha=Math.min(1,toastT);ctx.fillStyle="#000c";ctx.fillRect(W/2-290,44,580,28);ctx.fillStyle="#ffe27a";ctx.font="bold 15px system-ui";ctx.fillText(toast,W/2,63);ctx.globalAlpha=1}
+}
+// ---------- UI ----------
+function show(h){ui.innerHTML=h;ui.classList.add("on");ui.scrollTop=0}
+const itemRow=(it,i)=>`<div class="up"><div>${itemTxt(it)}<br><span class="muted">${it.t==="w"?WT[it.k].n+" · "+WT[it.k].d:"Armor · reduces damage taken by "+Math.round(it.def/(it.def+60)*100)+"%"}</span></div><div><button class="sm" data-a="eq" data-i="${i}">Equip</button><button class="sm" data-a="drop" data-i="${i}">Drop</button></div></div>`;
+function bag(){mode="menu";
+ const crs=S.crates.map((n,i)=>n?`<div class="up"><div><b style="color:${CRN[i].c}">${CRN[i].n}</b> ×${n}<br><span class="muted">${["Mostly common gear","Better odds of rare gear","Best odds: epic and legendary gear"][i]}</span></div><button data-a="open" data-t="${i}">Open</button></div>`:"").join("")||"<p class='muted'>No crates. They are rare: find them while exploring, or get lucky with monster drops and Guardians.</p>";
+ const ws=S.items.map((it,i)=>[it,i]).filter(a=>a[0].t==="w").map(a=>itemRow(a[0],a[1])).join(""),as=S.items.map((it,i)=>[it,i]).filter(a=>a[0].t==="a").map(a=>itemRow(a[0],a[1])).join("");
+ show(`<div class="panel wide"><h2>Bag</h2><p class="muted">Level ${S.lv} · HP ${Math.ceil(P.hp)}/${maxHp()} · Damage ${Math.round(wdmg())} · Defense ${armorDef()} (${Math.round(armorRed()*100)}% less damage)</p>
+ <div class="stats">Weapon: ${itemTxt(S.eqW)}<br>Armor: ${S.eqA?itemTxt(S.eqA):"<span class='muted'>none</span>"}</div>
+ <div class="up"><div><b>Healing potions</b> ×${S.pot}<br><span class="muted">Restores 60% health (key Q)</span></div><button data-a="pot" ${S.pot>0?"":"disabled"}>Drink</button></div>
+ <h3>Crates</h3>${crs}${S.last?`<div class="stats">${S.last}</div>`:""}
+ <h3>Weapons</h3>${ws||"<p class='muted'>none</p>"}<h3>Armor</h3>${as||"<p class='muted'>none</p>"}
+ <button class="big" data-a="close">Back to the map</button></div>`)}
+function journal(){mode="menu";const obs=S.ob.map((d,i)=>`<div class="up"><div><b>Obelisk ${i+1}</b> ${d?"<span style='color:#6aff9a'>awakened</span>":"<span class='muted'>unknown</span>"}<br><span class="muted">${d?LORE[i]:"Somewhere out there, past "+OBD[i]+" steps from the first camp."}</span></div></div>`).join("");
+ const cl=S.clues.length?S.clues.map(c=>`<div class="up"><div class="muted">${c}</div></div>`).join(""):"<p class='muted'>No tablets found yet.</p>";
+ show(`<div class="panel wide"><h2>Journal</h2><h3>The Seven Obelisks</h3>${obs}<h3>Clues</h3>${cl}<p class="muted">Seed ${S.seed} · Time ${Math.floor(S.time/60)} min · Explored ${expCount.toLocaleString()} tiles</p><button class="big" data-a="close">Back to the map</button></div>`)}
+function titleScr(){mode="title";show(`<div class="panel"><h1>FOGBOUND</h1><p class="muted">An infinite world that only exists where you have looked. Walk alone into the fog and fight what lives there: throw knives and dash-slash through enemies. Rarely you will find crates; open them from your bag for weapons and armor, level up, and follow ancient tablets to seven obelisks that explain what the fog really is.</p>${loaded?`<button class="big" data-a="cont">Continue (level ${S.lv}, explored ${expCount.toLocaleString()} tiles)</button><button data-a="new">New world</button>`:`<button class="big" data-a="new">Begin</button>`}</div>`)}
+ui.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+ if(a==="new"){if(!loaded||confirm("Start a new world? Your saved world will be replaced.")){loaded=false;startGame(true);save()}}
+ else if(a==="cont"){startGame(false)}
+ else if(a==="close"||a==="resume"){mode="play";ui.classList.remove("on");if(dlgQ.length)showDlg()}
+ else if(a==="dok"){const d=dlgQ.shift();mode="play";ui.classList.remove("on");if(d&&d.after)d.after();if(dlgQ.length)showDlg()}
+ else if(a==="open"){const tr=+b.dataset.t;if(S.crates[tr]>0){S.crates[tr]--;openCrate(tr)}bag()}
+ else if(a==="eq"){const it=S.items[i];if(it){S.items.splice(i,1);if(it.t==="w"){S.items.push(S.eqW);S.eqW=it}else{if(S.eqA)S.items.push(S.eqA);S.eqA=it}save()}bag()}
+ else if(a==="drop"){S.items.splice(i,1);save();bag()}
+ else if(a==="pot"){usePot();bag()}
+ else if(a==="title2"){S.exp=packExp();save();loaded=true;titleScr()}
+});
+function pauseToggle(){if(mode==="play"){mode="menu";show(`<div class="panel"><h2>Paused</h2><button class="big" data-a="resume">Resume</button><button data-a="title2">Save &amp; quit to title</button></div>`)}}
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();if(e.repeat)return;keys.add(k);
+ if(mode==="play"){if(k==="i"||k==="u")bag();else if(k==="j")journal();else if(k==="q")usePot();else if(k===" "||k==="shift")dashNow();else if(k==="p"||k==="escape")pauseToggle()}
+ else if(mode==="menu"){if(k==="escape"||k==="i"||k==="j"||k==="p"||k==="u"){mode="play";ui.classList.remove("on");if(dlgQ.length)showDlg()}}
+});
+addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));addEventListener("blur",()=>{keys.clear();mdown=false;if(mode==="play")pauseToggle()});
+function wpos(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height}
+cv.addEventListener("mousedown",e=>{wpos(e);if(e.button===0)mdown=true;else if(e.button===2)dashNow()});
+addEventListener("mousemove",e=>{wpos(e)});
+addEventListener("mouseup",e=>{if(e.button===0)mdown=false});
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;try{update(dt);if(mode!=="title")draw();else{ctx.fillStyle="#06070e";ctx.fillRect(0,0,W,H)}}catch(err){console.error(err)}requestAnimationFrame(loop)}
+titleScr();requestAnimationFrame(loop);
+
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eebed1c38ff64fe198b5966a87ab3236"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Exit to Index --><a id="exit-to-index" href="index.html" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(10,12,24,.78);color:#fff;font:700 12px/1 system-ui,sans-serif;padding:9px 12px 9px 9px;border-radius:0 10px 10px 0;border:1px solid rgba(255,255,255,.35);border-left:0;text-decoration:none;letter-spacing:.3px;opacity:.7;transition:opacity .15s,padding .15s;box-shadow:2px 2px 10px rgba(0,0,0,.4)" onmouseover="this.style.opacity=1;this.style.paddingLeft='14px'" onmouseout="this.style.opacity=.7;this.style.paddingLeft='9px'">&#9664; Exit to Index</a><!-- End Exit to Index -->
+<!-- Mobile controls --><script>window.__MOBILE_CFG={joy:{left:"a",right:"d",up:"w",down:"s"},mouse:true,size:50,buttons:[{k:"k",label:"THROW"},{k:" ",label:"SLASH"},{k:"i",label:"BAG"},{k:"q",label:"POTION"},{k:"j",label:"LORE"},{k:"p",label:"❚❚"}]};</script><script>(function(){
+ if(window.__mcLoaded)return;window.__mcLoaded=true;
+ var isTouch=("ontouchstart" in window)||(navigator.maxTouchPoints>0)||(window.matchMedia&&matchMedia("(pointer: coarse)").matches);
+ if(!isTouch)return;
+ var cfg=window.__MOBILE_CFG||{};
+ var css=document.createElement("style");
+ css.textContent="html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}"+
+ ".mc-joy{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.32);z-index:2147482000;touch-action:none;user-select:none;-webkit-user-select:none}"+
+ ".mc-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 10px rgba(0,0,0,.4)}"+
+ ".mc-btn{position:fixed;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font:700 12px/1.1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2147482000;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 1px 3px #000}"+
+ ".mc-btn.on{background:rgba(255,255,255,.45)}.mc-hide{display:none!important}"+
+ "#mc-rotate{position:fixed;inset:0;z-index:2147483600;background:rgba(6,8,20,.96);color:#fff;font:600 18px system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}"+
+ "#mc-rotate .ph{font-size:56px;animation:mcrot 2s infinite ease-in-out}@keyframes mcrot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}"+
+ "#mc-rotate button{font:700 14px system-ui;background:#2a5ae0;color:#fff;border:0;border-radius:8px;padding:9px 18px}";
+ document.head.appendChild(css);
+ if(!document.querySelector('meta[name="viewport"]')){var m=document.createElement("meta");m.name="viewport";m.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";document.head.appendChild(m)}
+ // ---- rotate hint (portrait) ----
+ var rot=document.createElement("div");rot.id="mc-rotate";rot.innerHTML='<div class="ph">📱</div><div>Rotate your phone sideways<br>for the best view</div><button>Play anyway</button>';document.body.appendChild(rot);
+ var dismissed=false;rot.querySelector("button").addEventListener("click",function(){dismissed=true;rot.style.display="none"});
+ function chkRot(){rot.style.display=(!dismissed&&innerHeight>innerWidth*1.05)?"flex":"none"}
+ addEventListener("resize",chkRot);addEventListener("orientationchange",function(){dismissed=false;setTimeout(chkRot,200)});chkRot();
+ // ---- synthetic input ----
+ var down={};
+ function kEvt(type,key){var code=key.length===1&&/[a-z]/i.test(key)?"Key"+key.toUpperCase():key===" "?"Space":key==="shift"?"ShiftLeft":key;var k=key==="shift"?"Shift":key;
+  var e=new KeyboardEvent(type,{key:k,code:code,bubbles:true,cancelable:true,shiftKey:key==="shift"});document.body.dispatchEvent(e)}
+ function kd(key){if(down[key])return;down[key]=1;kEvt("keydown",key)}
+ function ku(key){if(!down[key])return;down[key]=0;kEvt("keyup",key)}
+ var cv=document.querySelector("canvas"),last={x:innerWidth/2,y:innerHeight/2};
+ function mEvt(type,x,y,btn,target){var e=new MouseEvent(type,{clientX:x,clientY:y,button:btn,buttons:type==="mouseup"?0:(btn===2?2:1),bubbles:true,cancelable:true,view:window});(target||cv||document.body).dispatchEvent(e)}
+ // ---- joystick ----
+ var joyEl=null;
+ if(cfg.joy){
+  joyEl=document.createElement("div");joyEl.className="mc-joy";joyEl.innerHTML='<div class="mc-knob"></div>';document.body.appendChild(joyEl);
+  var knob=joyEl.firstChild,pid=null,J=cfg.joy,cur={};
+  function setKeys(want){for(var k in J){var key=J[k];if(want[k])kd(key);else ku(key)}}
+  function upd(e){var r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=r.width/2-8;if(l>m){dx=dx/l*m;dy=dy/l*m}knob.style.transform="translate("+dx+"px,"+dy+"px)";var t=m*.32;setKeys({left:dx<-t,right:dx>t,up:dy<-t,down:dy>t})}
+  joyEl.addEventListener("pointerdown",function(e){e.preventDefault();pid=e.pointerId;try{joyEl.setPointerCapture(pid)}catch(_){}upd(e)});
+  joyEl.addEventListener("pointermove",function(e){if(e.pointerId===pid)upd(e)});
+  var endJ=function(e){if(e.pointerId!==pid)return;pid=null;knob.style.transform="";setKeys({})};
+  joyEl.addEventListener("pointerup",endJ);joyEl.addEventListener("pointercancel",endJ);
+ }
+ // ---- buttons ----
+ var btns=[],list=cfg.buttons||[],size=cfg.size||(list.length>8?50:60),gap=8,rows=cfg.rows||3;
+ list.forEach(function(b,i){
+  var el=document.createElement("div");el.className="mc-btn";el.textContent=b.label||"";el.style.width=el.style.height=size+"px";
+  var col=Math.floor(i/rows),row=i%rows;el.style.right="calc(max(14px,env(safe-area-inset-right)) + "+(col*(size+gap))+"px)";el.style.bottom="calc(max(14px,env(safe-area-inset-bottom)) + "+(row*(size+gap))+"px)";
+  var key=function(){return typeof b.k==="function"?b.k():b.k},held=null;
+  el.addEventListener("pointerdown",function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add("on");
+   if(b.m!==undefined){mEvt("mousemove",last.x,last.y,0);mEvt("mousedown",last.x,last.y,b.m)}else{held=key();if(held)kd(held)}});
+  var up=function(e){el.classList.remove("on");if(b.m!==undefined){mEvt("mouseup",last.x,last.y,b.m)}else if(held){ku(held);held=null}};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  document.body.appendChild(el);btns.push({el:el,b:b})});
+ // ---- touch on canvas -> mouse (for games that only listen to mouse) ----
+ if(cfg.mouse&&cv){
+  var tid=null;
+  cv.addEventListener("touchstart",function(e){e.preventDefault();var t=e.changedTouches[0];tid=t.identifier;last={x:t.clientX,y:t.clientY};mEvt("mousemove",t.clientX,t.clientY,0);mEvt("mousedown",t.clientX,t.clientY,0)},{passive:false});
+  cv.addEventListener("touchmove",function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===tid){last={x:t.clientX,y:t.clientY};mEvt("mousemove",t.clientX,t.clientY,0)}}},{passive:false});
+  var te=function(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===tid){tid=null;mEvt("mouseup",t.clientX,t.clientY,0)}}};
+  cv.addEventListener("touchend",te);cv.addEventListener("touchcancel",te);
+ }
+ // ---- hide controls over menus; refresh dynamic button visibility ----
+ setInterval(function(){var menu=document.querySelector(cfg.hideWhen||"#ui.on"),hide=!!menu;
+  if(joyEl)joyEl.classList.toggle("mc-hide",hide);
+  btns.forEach(function(o){var v=!hide&&(!o.b.vis||o.b.vis());o.el.classList.toggle("mc-hide",!v)});
+  if(hide){for(var k in down)ku(k)}},250);
+})();
+</script><!-- End Mobile controls -->
+<!-- Hard toggle --><div id="hard-toggle" style="position:fixed;left:0;top:calc(50% + 34px);z-index:99998;font:700 12px system-ui,sans-serif;padding:8px 10px;border-radius:0 8px 8px 0;cursor:pointer;user-select:none;opacity:.9;color:#fff;background:#2a2f3a;border:1px solid #556;border-left:0"></div><script>(function(){var e=document.getElementById("hard-toggle");e.textContent=window.HARD?"\u2620 HARD: ON":"\u2694 HARD: OFF";if(window.HARD){e.style.background="#a01818";e.style.borderColor="#f55"}e.onclick=function(){if(!confirm((window.HARD?"Turn OFF":"Turn ON")+" Hard Mode? The game restarts and unsaved run progress is lost."))return;try{localStorage.setItem("dratenzo-hard-v1",window.HARD?"0":"1")}catch(x){}location.reload()};e.addEventListener("touchstart",function(ev){ev.stopPropagation()},{passive:true})})();</script><!-- End Hard toggle --></body></html>

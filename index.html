@@ -807,6 +807,10 @@
   .icon-lft span { display: inline-block; font-size: 32px; font-weight: 900; background: linear-gradient(180deg,#fff,#ffd24a 55%,#ff6a2a); -webkit-background-clip: text; background-clip: text; color: transparent; animation: lftu 1.3s ease-in-out infinite; }
   .icon-lft .a2 { animation-delay: .12s; } .icon-lft .a3 { animation-delay: .24s; }
   @keyframes lftu { 0%,100% { transform: translateY(2px); } 50% { transform: translateY(-6px); } }
+  .icon-fog { position: relative; overflow: hidden; align-items: center; border-color: rgba(150,120,255,.6); background: radial-gradient(circle at 50% 55%, rgba(70,140,70,.95) 0 28%, rgba(20,22,40,.97) 62%); }
+  .icon-fog span { display: inline-block; font-size: 30px; font-weight: 900; color: #e8e0ff; text-shadow: 0 0 10px #9a7aff; animation: fogs 2.4s ease-in-out infinite; }
+  .icon-fog .a2 { animation-delay: .2s; } .icon-fog .a3 { animation-delay: .4s; }
+  @keyframes fogs { 50% { opacity: .35; } }
   .icon-rdl { position: relative; overflow: hidden; align-items: center; border-color: rgba(255,60,70,.6); background: linear-gradient(180deg, rgba(20,20,50,.95) 55%, rgba(50,50,60,.95) 55%); }
   .icon-rdl span { display: inline-block; font-size: 32px; font-weight: 900; font-style: italic; background: linear-gradient(180deg,#fff,#ff5a5a 60%,#c81a2a); -webkit-background-clip: text; background-clip: text; color: transparent; animation: rdls .9s ease-in-out infinite; }
   .icon-rdl .a2 { animation-delay: .1s; } .icon-rdl .a3 { animation-delay: .2s; }
@@ -919,11 +923,13 @@
 <div id="recent-upd" style="max-width:760px;margin:0 auto 22px;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,210,74,.45);background:linear-gradient(135deg,rgba(255,210,74,.10),rgba(120,80,255,.10));font-family:system-ui,sans-serif;color:#fff">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <b style="letter-spacing:2px;color:#ffd24a">&#9733; MOST RECENT UPDATE</b>
-    <span style="font-size:12px;opacity:.65">Dec 13, 2026, 6:24 PM EST</span>
+    <span style="font-size:12px;opacity:.65">Dec 21, 2026, 11:56 AM EST</span>
   </div>
-  <div style="font-weight:700;font-size:17px;margin:6px 0 4px">New games: REDLINE <a href="redline.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> LIFTOFF <a href="liftoff.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> VOID RUNNER <a href="voidrunner.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; TETHER <a href="tether.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; MONSTER MARCH <a href="monstermarch.html" style="font-size:13px;color:#7ae8ff;margin-left:6px">Play &#9654;</a></div>
+  <div style="font-weight:700;font-size:17px;margin:6px 0 4px">Updated: LIFTOFF <a href="liftoff.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> New game: FOGBOUND <a href="fogbound.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> REDLINE <a href="redline.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> LIFTOFF <a href="liftoff.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> VOID RUNNER <a href="voidrunner.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; TETHER <a href="tether.html" style="font-size:13px;color:#7ae8ff;margin:0 12px 0 6px">Play &#9654;</a> &amp; MONSTER MARCH <a href="monstermarch.html" style="font-size:13px;color:#7ae8ff;margin-left:6px">Play &#9654;</a></div>
   <ul style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.6;opacity:.9">
-    <li>REDLINE: pseudo-3D arcade racing against five rivals on four tracks, with nitro and car upgrades.</li>
+    <li>LIFTOFF rebuilt like Kerbal Space Program: build rockets part by part, stage them, fly manually, plan maneuver nodes on a map, and land on the Moon and Mars. Includes a flight manual. (Progress from the old version was reset.)</li>
+    <li>FOGBOUND is now a solo action RPG: explore the infinite fog, fight monsters, find rare crates and open them from your bag for gear. (Old FOGBOUND saves start a new world.)</li>
+    <li>REDLINE: pseudo-3D arcade racing against five rivals on four tracks, with nitro, road obstacles and car upgrades.</li>
     <li>LIFTOFF: design rockets from real parts and fly them in 3D from Earth to orbit, the Moon, Mars and Jupiter.</li>
     <li>VOID RUNNER: a side-scrolling bullet-hell shooter with weapon upgrades, bombs and bosses.</li>
     <li>TETHER: a grappling-hook swing through a lava cavern, with the dark closing in behind you.</li>
@@ -1127,6 +1133,7 @@ const ry=PV_H-70-f*f*110,rx=PV_W/2-120+f*160;X.save();X.translate(rx,ry);X.rotat
 const fl=12+Math.random()*10;X.fillStyle="#ff9a2a";X.beginPath();X.moveTo(-5,14);X.lineTo(0,14+fl+8);X.lineTo(5,14);X.fill();X.fillStyle="#fff2a8";X.beginPath();X.moveTo(-2.5,14);X.lineTo(0,14+fl*.6);X.lineTo(2.5,14);X.fill();
 X.fillStyle="#e8eef5";X.fillRect(-7,-16,14,30);X.fillStyle="#d83a4a";X.beginPath();X.moveTo(-7,-16);X.lineTo(0,-32);X.lineTo(7,-16);X.fill();X.fillStyle="#FFD400";X.beginPath();X.arc(0,-6,3.5,0,6.283);X.fill();X.fillStyle="#b82a3a";X.fillRect(-12,6,5,9);X.fillRect(7,6,5,9);X.restore();
 X.strokeStyle="rgba(122,232,255,.5)";X.lineWidth=1.5;X.beginPath();X.ellipse(PV_W-120,60,50,26,.4,0,6.283);X.stroke()};
+PV["fogbound.html"]=t=>{t%=6;R(0,0,PV_W,PV_H,"#070912");const cx=PV_W/2+Math.sin(t)*40,cy=PV_H/2+Math.cos(t*.8)*14;for(let i=0;i<60;i++){const x=(i*47)%PV_W,y=(i*83)%PV_H,d=Math.hypot(x-cx,y-cy);if(d<95){X.fillStyle=((i%3)?"#3f9a3f":"#2f7a4a");X.globalAlpha=1-d/110;X.fillRect(x-14,y-14,28,28);}}X.globalAlpha=1;const g=X.createRadialGradient(cx,cy,10,cx,cy,110);g.addColorStop(0,"rgba(80,170,80,.55)");g.addColorStop(1,"rgba(7,9,18,0)");X.fillStyle=g;X.fillRect(0,0,PV_W,PV_H);for(let i=0;i<4;i++){X.fillStyle="#fff";X.beginPath();X.arc(cx+Math.cos(i*1.7+t*2)*14,cy+Math.sin(i*1.7+t*2)*10,4,0,6.283);X.fill();}X.fillStyle="#ffcc33";X.beginPath();X.arc(cx,cy,5,0,6.283);X.fill();const ox=PV_W-90,oy=40+Math.sin(t*2)*4;X.fillStyle="rgba(170,120,255,"+(.4+.3*Math.sin(t*3))+")";X.fillRect(ox-6,oy,12,34);};
 PV["redline.html"]=t=>{t%=4;const g=X.createLinearGradient(0,0,0,PV_H*.55);g.addColorStop(0,"#5aa8f0");g.addColorStop(1,"#cfe8ff");X.fillStyle=g;X.fillRect(0,0,PV_W,PV_H);X.fillStyle="rgba(60,110,90,.8)";X.beginPath();X.moveTo(0,PV_H*.55);for(let x=0;x<=PV_W;x+=20)X.lineTo(x,PV_H*.55-14-14*Math.sin(x*.02+t*.5));X.lineTo(PV_W,PV_H*.55);X.fill();
 const hy=PV_H*.55,sh=t*1.2;for(let i=0;i<14;i++){const z0=i/14,z1=(i+1)/14,y0=hy+(PV_H-hy)*z0*z0,y1=hy+(PV_H-hy)*z1*z1,band=(Math.floor(i+sh*14)%2);X.fillStyle=band?"#10aa10":"#009a00";X.fillRect(0,y0,PV_W,y1-y0+1);const sw=PV_W*.04+PV_W*.55*z0*z0,sw1=PV_W*.04+PV_W*.55*z1*z1,cxx=PV_W/2+Math.sin(t*1.5)*40*(1-z0);X.fillStyle=band?"#6b6b6b":"#696969";X.beginPath();X.moveTo(cxx-sw,y0);X.lineTo(cxx+sw,y0);X.lineTo(cxx+sw1,y1+1);X.lineTo(cxx-sw1,y1+1);X.fill();X.fillStyle=band?"#555":"#bbb";X.fillRect(cxx-sw-sw*.12,y0,sw*.12,y1-y0+1);X.fillRect(cxx+sw,y0,sw*.12,y1-y0+1)}
 const cx=PV_W/2+Math.sin(t*1.5)*10;X.fillStyle="rgba(0,0,0,.35)";X.beginPath();X.ellipse(cx,PV_H-14,50,8,0,0,6.283);X.fill();X.fillStyle="#ff2a3a";X.beginPath();X.moveTo(cx-48,PV_H-18);X.lineTo(cx-44,PV_H-46);X.lineTo(cx-28,PV_H-54);X.lineTo(cx+28,PV_H-54);X.lineTo(cx+44,PV_H-46);X.lineTo(cx+48,PV_H-18);X.fill();X.fillStyle="#1a2438";X.beginPath();X.moveTo(cx-28,PV_H-46);X.lineTo(cx-20,PV_H-72);X.lineTo(cx+20,PV_H-72);X.lineTo(cx+28,PV_H-46);X.fill()};
@@ -1289,9 +1296,20 @@ const games = [
     iconHtml: '<div class="game-icon icon-lft"><span class="a1">L</span><span class="a2">F</span><span class="a3">T</span></div>',
     genre: "Simulation",
     category: "action",
-    description: "Design real rockets from engines, fuel tanks and boosters, then fly them from Earth in 3D with limited fuel and thrust. Complete missions to orbit, the Moon, Mars and Jupiter, earn money, and buy better parts and upgrades.",
-    tags: ["3D", "Rocket Designer", "Orbital Missions", "Upgrades"],
+    description: "A Kerbal-style space program. Build rockets part by part, stage them, and fly by hand in 3D with a navball, SAS and time warp. Plan burns with maneuver nodes on a map, cross spheres of influence, and land on the Moon and Mars. Includes a full in-game flight manual.",
+    tags: ["3D", "Staging", "Maneuver Nodes", "Moon & Mars"],
     url: "liftoff.html",
+    available: true,
+  },
+  {
+    title: "FOGBOUND",
+    icon: "FOG",
+    iconHtml: '<div class="game-icon icon-fog"><span class="a1">F</span><span class="a2">O</span><span class="a3">G</span></div>',
+    genre: "Adventure",
+    category: "adventure",
+    description: "An endless, ever-generating world hidden in fog. Go alone: fight monsters with swords, spears, axes, bows and staves, find rare crates, open them from your bag for better gear, level up, and push into the unknown. Follow ancient tablets, defeat the Guardians of seven Obelisks, and uncover who lit the lantern.",
+    tags: ["Infinite Map", "Mystery", "Loot Crates", "Action RPG"],
+    url: "fogbound.html",
     available: true,
   },
   {
@@ -1431,7 +1449,7 @@ function escapeHtml(s) {
 }
 
 // Oldest -> newest. Any game NOT listed here is treated as brand new and shown first.
-const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","voidrunner.html","liftoff.html","redline.html"];
+const ADDED_ORDER = ["element-tower-defense.html","mazebreaker.html","slipshot.html","pixelquest.html","bounceorb.html","creaturechamps.html","scavenger.html","primordial.html","glaciercrates.html","hush.html","skysmash.html","dragonbond.html","towerclash.html","arcanerush.html","impulse.html","ringslam.html","monstermarch.html","tether.html","voidrunner.html","liftoff.html","redline.html","fogbound.html"];
 const addedRank = g => { const i = ADDED_ORDER.indexOf(g.url); return i < 0 ? 1e6 : i; };
 function render() {
   grid.innerHTML = "";
