@@ -907,6 +907,21 @@
     margin-top: 50px;
     letter-spacing: 0.5px;
   }
+  /* ===== contents rail (dash outline; expands on hover/tap) ===== */
+  #toc{position:fixed;left:8px;top:50%;transform:translateY(-50%);width:30px;max-height:78vh;overflow:hidden;z-index:50;border-radius:14px;padding:8px 0;transition:width .18s ease,background .18s ease;scrollbar-width:thin}
+  #toc h4{display:none;margin:0 14px 6px;font:700 11px 'Orbitron',monospace;letter-spacing:2px;color:#d8b4ff}
+  #toc a{display:flex;align-items:center;gap:10px;height:15px;padding:0 6px 0 8px;color:rgba(255,255,255,.8);font-size:12.5px;text-decoration:none;white-space:nowrap}
+  #toc a .tk{flex:none;display:block;height:2px;width:12px;border-radius:2px;background:rgba(255,255,255,.4);transition:width .15s,background .15s}
+  #toc a span{opacity:0;transition:opacity .15s;overflow:hidden;text-overflow:ellipsis}
+  #toc a.on .tk{width:20px;background:#ffd24a}
+  #toc:hover,#toc.open{width:210px;overflow:auto;background:rgba(20,6,40,.88);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #toc:hover h4,#toc.open h4{display:block}
+  #toc:hover a,#toc.open a{height:26px}
+  #toc:hover a span,#toc.open a span{opacity:1}
+  #toc a:hover{background:rgba(255,255,255,.1);color:#fff}
+  #toc a.on span{color:#fff;font-weight:700}
+  #toc-btn{display:none}
+  .game-card{scroll-margin-top:16px}
 </style>
 </head>
 <body>
@@ -948,6 +963,7 @@
   <button class="tab" data-category="adventure">Adventure</button>
 </div>
 
+<nav id="toc" aria-label="Contents"></nav>
 <div class="games-grid" id="games-grid"></div>
 
 <footer>© <span id="year"></span> Dratenzo Games · Built with love</footer>
@@ -1467,6 +1483,7 @@ function render() {
   for (const g of filtered) {
     const card = document.createElement("div");
     card.className = "game-card";
+    card.id = "g-" + g.url.replace(/\W+/g, "-");
     const tagsHtml = (g.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
     const action = g.available
       ? `<a href="${escapeHtml(g.url)}" class="play-button">PLAY ›</a>`
@@ -1485,7 +1502,31 @@ function render() {
     const pc = card.querySelector(".game-preview");
     if (pc && window.PV_attach) PV_attach(pc);
   }
+  buildToc(filtered);
 }
+let tocIO = null;
+function buildToc(list) {
+  const toc = document.getElementById("toc");
+  toc.innerHTML = "<h4>CONTENTS</h4>" + list.map(g => `<a href="#g-${g.url.replace(/\W+/g, "-")}" data-id="g-${g.url.replace(/\W+/g, "-")}"><i class="tk"></i><span>${escapeHtml(g.title)}</span></a>`).join("");
+  if (tocIO) tocIO.disconnect();
+  tocIO = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      toc.querySelectorAll("a.on").forEach(a => a.classList.remove("on"));
+      const a = toc.querySelector(`a[data-id="${e.target.id}"]`);
+      if (a) { a.classList.add("on"); const r = a.getBoundingClientRect(), tr = toc.getBoundingClientRect(); if (r.top < tr.top + 30 || r.bottom > tr.bottom - 10) a.scrollIntoView({ block: "nearest" }); }
+    }
+  }, { rootMargin: "-25% 0px -60% 0px" });
+  grid.querySelectorAll(".game-card").forEach(c => tocIO.observe(c));
+}
+document.getElementById("toc").addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a) return;
+  e.preventDefault();
+  if (!document.getElementById("toc").classList.contains("open") && !matchMedia("(hover:hover)").matches) { document.getElementById("toc").classList.add("open"); return; }
+  const el = document.getElementById(a.dataset.id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("toc").classList.remove("open");
+});
+document.addEventListener("click", e => { const t = document.getElementById("toc"); if (!t.contains(e.target)) t.classList.remove("open"); });
 
 tabs.addEventListener("click", (e) => {
   const btn = e.target.closest(".tab");
